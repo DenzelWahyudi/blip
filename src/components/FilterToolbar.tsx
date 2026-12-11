@@ -12,7 +12,7 @@ interface FilterToolbarProps {
   onResetFilters: () => void;
 }
 
-const PLATFORMS: Array<'All' | PlatformKind> = ['All', 'Web', 'Site', 'iOS', 'Android'];
+const PLATFORMS: Array<'All' | PlatformKind> = ['All', 'Web', 'iOS'];
 const SCOPES: Array<{ label: string; value: 'All' | ScopeKind }> = [
   { label: 'All', value: 'All' },
   { label: 'Apps', value: 'App' },

@@ -58,7 +58,7 @@ interface AdminPageProps {
   onLibraryChanged: (library: LibraryData) => void;
 }
 
-const PLATFORMS: PlatformKind[] = ['Web', 'Site', 'iOS', 'Android'];
+const PLATFORMS: PlatformKind[] = ['Web', 'iOS'];
 
 function createEmptyReference(): DesignReference {
   const now = new Date().toISOString();
@@ -416,7 +416,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
           id: `scr-${crypto.randomUUID().slice(0, 8)}`,
           title: cleanTitle || 'Uploaded Screen',
           imageUrl,
-          platform: draft.platforms[0] ?? (draft.kind === 'Site' ? 'Site' : 'Web'),
+          platform: draft.platforms[0] ?? 'Web',
           screenTypes: [],
           uiElements: [],
           highlighted: false,
@@ -1088,7 +1088,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                       Screens ({draft.screens.length})
                     </h2>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      Captured screens appear here, or upload PNG/JPG/WebP/SVG files manually (including iOS &amp; Android screenshots).
+                      Captured screens appear here, or upload PNG/JPG/WebP/SVG files manually (including Web &amp; iOS screenshots).
                     </p>
                   </div>
 

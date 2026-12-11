@@ -473,9 +473,7 @@ function ScreenGalleryGrid({
         const key = makeScreenKey(referenceId, screen.id);
         const isSaved = savedScreenKeys.includes(key);
         const isMobile =
-          screen.viewport === 'mobile' ||
-          screen.platform === 'iOS' ||
-          screen.platform === 'Android';
+          screen.viewport === 'mobile' || screen.platform === 'iOS';
 
         return (
           <div key={screen.id} className="group flex flex-col">

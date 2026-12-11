@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-11T14:19:03.855Z",
+  "updatedAt": "2026-12-11T14:41:15.356Z",
   "taxonomy": {
     "categories": [
       "Business",
@@ -50,8 +50,7 @@
       "url": "https://www.shopify.com",
       "kind": "App",
       "platforms": [
-        "Web",
-        "Site"
+        "Web"
       ],
       "categories": [
         "Business",
@@ -128,7 +127,7 @@
           "id": "scr-shopify-4",
           "title": "Store Setup Checklist",
           "imageUrl": "/library/sample-shopify/screens/onboarding.svg",
-          "platform": "Site",
+          "platform": "Web",
           "screenTypes": [
             "Onboarding",
             "Home"
@@ -167,8 +166,7 @@
       "url": "https://attio.com",
       "kind": "App",
       "platforms": [
-        "Web",
-        "Site"
+        "Web"
       ],
       "categories": [
         "Business",
@@ -185,7 +183,7 @@
           "id": "scr-attio-1",
           "title": "Agentic Revenue Landing",
           "imageUrl": "/library/sample-attio/screens/hero.svg",
-          "platform": "Site",
+          "platform": "Web",
           "screenTypes": [
             "Home"
           ],
@@ -260,7 +258,7 @@
       "url": "https://www.revolut.com",
       "kind": "App",
       "platforms": [
-        "Site",
+        "Web",
         "iOS"
       ],
       "categories": [
@@ -276,7 +274,7 @@
           "id": "scr-revolut-1",
           "title": "Change the Way You Money",
           "imageUrl": "/library/sample-revolut/screens/landing.svg",
-          "platform": "Site",
+          "platform": "Web",
           "screenTypes": [
             "Home"
           ],
@@ -341,68 +339,6 @@
       ]
     },
     {
-      "id": "ref-linear",
-      "slug": "sample-linear",
-      "name": "Linear",
-      "tagline": "Plan and build products with speed",
-      "url": "https://linear.app",
-      "kind": "App",
-      "platforms": [
-        "Web"
-      ],
-      "categories": [
-        "Developer Tools",
-        "Productivity",
-        "Business"
-      ],
-      "iconUrl": "/library/sample-linear/icon.svg",
-      "featuredScreenId": "scr-linear-1",
-      "featured": true,
-      "createdAt": "2026-12-07T09:00:00.000Z",
-      "updatedAt": "2026-12-09T11:20:00.000Z",
-      "screens": [
-        {
-          "id": "scr-linear-1",
-          "title": "Cycle Board & Triage",
-          "imageUrl": "/library/sample-linear/screens/cycles.svg",
-          "platform": "Web",
-          "screenTypes": [
-            "Dashboard",
-            "Filter & Sort"
-          ],
-          "uiElements": [
-            "Side Navigation",
-            "Card",
-            "Tabs"
-          ],
-          "flow": "Setting Up",
-          "highlighted": true,
-          "viewport": "desktop",
-          "sourceUrl": "https://linear.app",
-          "createdAt": "2026-12-07T09:05:00.000Z"
-        },
-        {
-          "id": "scr-linear-2",
-          "title": "Command Menu & Actions",
-          "imageUrl": "/library/sample-linear/screens/command.svg",
-          "platform": "Web",
-          "screenTypes": [
-            "Filter & Sort"
-          ],
-          "uiElements": [
-            "Command Palette",
-            "Dialog",
-            "Navigation Menu"
-          ],
-          "flow": "Searching & Finding",
-          "highlighted": false,
-          "viewport": "desktop",
-          "createdAt": "2026-12-07T09:08:00.000Z"
-        }
-      ],
-      "flowGroups": []
-    },
-    {
       "id": "ref-wise",
       "slug": "sample-wise",
       "name": "Wise",
@@ -410,7 +346,6 @@
       "url": "https://wise.com",
       "kind": "Site",
       "platforms": [
-        "Site",
         "Web"
       ],
       "categories": [
@@ -427,7 +362,7 @@
           "id": "scr-wise-1",
           "title": "Send Worldwide Hero",
           "imageUrl": "/library/sample-wise/screens/landing.svg",
-          "platform": "Site",
+          "platform": "Web",
           "screenTypes": [
             "Home",
             "Pricing"

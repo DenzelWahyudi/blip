@@ -1,6 +1,6 @@
 export type ScopeKind = 'App' | 'Site';
 
-export type PlatformKind = 'Web' | 'Site' | 'iOS' | 'Android';
+export type PlatformKind = 'Web' | 'iOS';
 
 export type ViewportKind = 'desktop' | 'mobile' | 'fullpage';
 

@@ -53,9 +53,7 @@ export function ReferenceGrid({
           const preview = getFeaturedScreen(ref);
           const isSaved = savedReferenceIds.includes(ref.id);
           const isMobilePreview =
-            preview?.viewport === 'mobile' ||
-            preview?.platform === 'iOS' ||
-            preview?.platform === 'Android';
+            preview?.viewport === 'mobile' || preview?.platform === 'iOS';
 
           return (
             <article key={ref.id} className="group flex flex-col">

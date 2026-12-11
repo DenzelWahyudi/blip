@@ -8,6 +8,7 @@ import type { Plugin } from 'vite';
 import type {
   DesignReference,
   LibraryData,
+  PlatformKind,
   TaxonomyConfig,
 } from '../src/types/library.ts';
 import { CaptureManager, sanitizeSlug } from './captureManager.ts';
@@ -455,7 +456,7 @@ export function localAdminPlugin(): Plugin {
               platforms:
                 incoming.platforms.length > 0
                   ? incoming.platforms
-                  : [incoming.kind === 'Site' ? 'Site' : 'Web'],
+                  : ['Web'],
               categories: incoming.categories.filter(Boolean),
               screens: incoming.screens,
               flowGroups: incoming.flowGroups ?? [],
@@ -550,7 +551,7 @@ export function localAdminPlugin(): Plugin {
             const body = await readJsonBody<{
               slug?: string;
               viewport?: 'desktop' | 'mobile' | 'fullpage';
-              platform?: 'Web' | 'Site' | 'iOS' | 'Android';
+              platform?: PlatformKind;
               title?: string;
             }>(req);
             const snapped = await captureManager.snapInteractiveScreen(body);
