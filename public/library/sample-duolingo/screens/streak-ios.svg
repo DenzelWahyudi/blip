@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="860" viewBox="0 0 420 860" fill="none">
+  <rect width="420" height="860" rx="44" fill="#0b0c10"/>
+  <rect x="140" y="18" width="140" height="24" rx="12" fill="#16181f"/>
+  <text x="32" y="90" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#ff9600">Duolingo</text>
+  <text x="32" y="128" font-family="Inter, sans-serif" font-size="26" font-weight="800" fill="#f8fafc">Streak Milestone Modal</text>
+  <rect x="32" y="156" width="356" height="170" rx="22" fill="#ff9600"/>
+  <text x="58" y="206" font-family="Inter, sans-serif" font-size="14" fill="rgba(255,255,255,0.85)">Primary Balance</text>
+  <text x="58" y="252" font-family="Inter, sans-serif" font-size="38" font-weight="800" fill="#ffffff">$12,024.50</text>
+  <rect x="58" y="276" width="110" height="28" rx="14" fill="rgba(255,255,255,0.22)"/>
+  <rect x="32" y="352" width="170" height="110" rx="18" fill="#16181f" stroke="#272a34"/>
+  <rect x="218" y="352" width="170" height="110" rx="18" fill="#16181f" stroke="#272a34"/>
+  <rect x="32" y="486" width="356" height="260" rx="22" fill="#16181f" stroke="#272a34"/>
+  <rect x="54" y="514" width="312" height="48" rx="12" fill="#20242e"/>
+  <rect x="54" y="576" width="312" height="48" rx="12" fill="#20242e"/>
+  <rect x="54" y="638" width="312" height="48" rx="12" fill="#20242e"/>
+  <rect x="32" y="772" width="356" height="56" rx="28" fill="#16181f" stroke="#272a34"/>
+  <circle cx="96" cy="800" r="10" fill="#ff9600"/>
+  <circle cx="210" cy="800" r="10" fill="#94a3b8" opacity="0.4"/>
+  <circle cx="324" cy="800" r="10" fill="#94a3b8" opacity="0.4"/>
+</svg>

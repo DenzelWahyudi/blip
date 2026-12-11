@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" fill="none">
+  <rect width="1280" height="800" fill="#f8fafc"/>
+  <rect width="1280" height="48" fill="#ffffff"/>
+  <line x1="0" y1="48" x2="1280" y2="48" stroke="#e2e8f0"/>
+  <circle cx="26" cy="24" r="6" fill="#ff5f57"/>
+  <circle cx="46" cy="24" r="6" fill="#febc2e"/>
+  <circle cx="66" cy="24" r="6" fill="#28c840"/>
+  <rect x="440" y="11" width="400" height="26" rx="13" fill="#f1f5f9"/>
+  <text x="640" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b">shopify.app</text>
+  
+      <rect x="24" y="72" width="210" height="704" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+      <rect x="44" y="96" width="120" height="14" rx="7" fill="#10b981"/>
+      <rect x="44" y="134" width="170" height="30" rx="8" fill="#f1f5f9"/>
+      <rect x="44" y="176" width="150" height="12" rx="6" fill="#64748b" opacity="0.45"/>
+      <rect x="44" y="206" width="136" height="12" rx="6" fill="#64748b" opacity="0.35"/>
+      <rect x="44" y="236" width="160" height="12" rx="6" fill="#64748b" opacity="0.35"/>
+      <rect x="44" y="266" width="128" height="12" rx="6" fill="#64748b" opacity="0.35"/>
+      <rect x="258" y="72" width="998" height="118" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="286" y="114" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Home Overview Dashboard</text>
+      <text x="286" y="142" font-family="Inter, sans-serif" font-size="14" fill="#64748b">Shopify workspace overview and key performance metrics</text>
+      <rect x="1096" y="104" width="132" height="36" rx="10" fill="#10b981"/>
+      <rect x="258" y="210" width="318" height="132" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <rect x="598" y="210" width="318" height="132" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <rect x="938" y="210" width="318" height="132" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="284" y="252" font-family="Inter, sans-serif" font-size="13" fill="#64748b">Active Sessions</text>
+      <text x="284" y="294" font-family="Inter, sans-serif" font-size="32" font-weight="800" fill="#0f172a">24,810</text>
+      <rect x="284" y="312" width="84" height="10" rx="5" fill="#10b981" opacity="0.7"/>
+      <text x="624" y="252" font-family="Inter, sans-serif" font-size="13" fill="#64748b">Conversion Rate</text>
+      <text x="624" y="294" font-family="Inter, sans-serif" font-size="32" font-weight="800" fill="#0f172a">4.82%</text>
+      <rect x="624" y="312" width="110" height="10" rx="5" fill="#10b981" opacity="0.5"/>
+      <text x="964" y="252" font-family="Inter, sans-serif" font-size="13" fill="#64748b">Total Volume</text>
+      <text x="964" y="294" font-family="Inter, sans-serif" font-size="32" font-weight="800" fill="#0f172a">$128.4K</text>
+      <rect x="964" y="312" width="96" height="10" rx="5" fill="#10b981" opacity="0.6"/>
+      <rect x="258" y="364" width="998" height="412" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <path d="M298 690 C410 660, 480 540, 610 565 C740 590, 820 430, 950 470 C1060 500, 1130 410, 1214 396" stroke="#10b981" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M298 690 C410 660, 480 540, 610 565 C740 590, 820 430, 950 470 C1060 500, 1130 410, 1214 396 L1214 736 L298 736 Z" fill="#10b981" opacity="0.12"/>
+    
+</svg>

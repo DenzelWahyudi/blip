@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-11T14:19:03.855Z",
+  "taxonomy": {
+    "categories": [
+      "Business",
+      "Finance",
+      "Education",
+      "Shopping",
+      "Health & Fitness",
+      "Developer Tools",
+      "Productivity",
+      "AI"
+    ],
+    "screenTypes": [
+      "Dashboard",
+      "Filter & Sort",
+      "Home",
+      "Login",
+      "Charts",
+      "Pricing",
+      "Onboarding",
+      "Settings"
+    ],
+    "uiElements": [
+      "Progress Indicator",
+      "Card",
+      "Navigation Menu",
+      "Dialog",
+      "Side Navigation",
+      "Table",
+      "Command Palette",
+      "Tabs"
+    ],
+    "flows": [
+      "Searching & Finding",
+      "Setting Up",
+      "Reporting",
+      "Chatting & Sending",
+      "Messages",
+      "Logging In"
+    ]
+  },
+  "references": [
+    {
+      "id": "ref-shopify",
+      "slug": "sample-shopify",
+      "name": "Shopify",
+      "tagline": "Start and grow your e-commerce business",
+      "url": "https://www.shopify.com",
+      "kind": "App",
+      "platforms": [
+        "Web",
+        "Site"
+      ],
+      "categories": [
+        "Business",
+        "Shopping"
+      ],
+      "iconUrl": "/library/sample-shopify/icon.svg",
+      "featuredScreenId": "scr-shopify-1",
+      "featured": true,
+      "createdAt": "2026-12-10T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z",
+      "screens": [
+        {
+          "id": "scr-shopify-1",
+          "title": "Home Overview Dashboard",
+          "imageUrl": "/library/sample-shopify/screens/dashboard.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Dashboard",
+            "Home"
+          ],
+          "uiElements": [
+            "Side Navigation",
+            "Card",
+            "Navigation Menu"
+          ],
+          "flow": "Reporting",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://admin.shopify.com",
+          "notes": "Main merchant admin home with collapsible side rail and action cards.",
+          "createdAt": "2026-12-10T10:05:00.000Z"
+        },
+        {
+          "id": "scr-shopify-2",
+          "title": "Sessions & Conversion Analytics",
+          "imageUrl": "/library/sample-shopify/screens/analytics.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Dashboard",
+            "Charts"
+          ],
+          "uiElements": [
+            "Side Navigation",
+            "Card",
+            "Progress Indicator"
+          ],
+          "flow": "Reporting",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://admin.shopify.com/analytics",
+          "notes": "Time-series sessions chart with metric summary cards above the fold.",
+          "createdAt": "2026-12-10T10:06:00.000Z"
+        },
+        {
+          "id": "scr-shopify-3",
+          "title": "Orders Filter & Quick View",
+          "imageUrl": "/library/sample-shopify/screens/orders.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Dialog",
+            "Table",
+            "Navigation Menu"
+          ],
+          "flow": "Searching & Finding",
+          "highlighted": false,
+          "viewport": "desktop",
+          "sourceUrl": "https://admin.shopify.com/orders",
+          "createdAt": "2026-12-10T10:07:00.000Z"
+        },
+        {
+          "id": "scr-shopify-4",
+          "title": "Store Setup Checklist",
+          "imageUrl": "/library/sample-shopify/screens/onboarding.svg",
+          "platform": "Site",
+          "screenTypes": [
+            "Onboarding",
+            "Home"
+          ],
+          "uiElements": [
+            "Card",
+            "Progress Indicator",
+            "Navigation Menu"
+          ],
+          "flow": "Setting Up",
+          "highlighted": false,
+          "viewport": "desktop",
+          "sourceUrl": "https://www.shopify.com",
+          "createdAt": "2026-12-10T10:08:00.000Z"
+        }
+      ],
+      "flowGroups": [
+        {
+          "id": "flow-shopify-setup",
+          "name": "Store Onboarding to First Analytics",
+          "flowCategory": "Setting Up",
+          "description": "Guided sequence from initial store checklist to live traffic reporting.",
+          "screenIds": [
+            "scr-shopify-4",
+            "scr-shopify-1",
+            "scr-shopify-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref-attio",
+      "slug": "sample-attio",
+      "name": "Attio",
+      "tagline": "Relationships and workflows",
+      "url": "https://attio.com",
+      "kind": "App",
+      "platforms": [
+        "Web",
+        "Site"
+      ],
+      "categories": [
+        "Business",
+        "Productivity",
+        "AI"
+      ],
+      "iconUrl": "/library/sample-attio/icon.svg",
+      "featuredScreenId": "scr-attio-1",
+      "featured": true,
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-11T09:30:00.000Z",
+      "screens": [
+        {
+          "id": "scr-attio-1",
+          "title": "Agentic Revenue Landing",
+          "imageUrl": "/library/sample-attio/screens/hero.svg",
+          "platform": "Site",
+          "screenTypes": [
+            "Home"
+          ],
+          "uiElements": [
+            "Navigation Menu",
+            "Card"
+          ],
+          "flow": "Searching & Finding",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://attio.com",
+          "createdAt": "2026-12-09T12:01:00.000Z"
+        },
+        {
+          "id": "scr-attio-2",
+          "title": "Deal Pipeline & AI Insights",
+          "imageUrl": "/library/sample-attio/screens/pipeline.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Dashboard",
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Side Navigation",
+            "Card",
+            "Table"
+          ],
+          "flow": "Reporting",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://app.attio.com",
+          "createdAt": "2026-12-09T12:02:00.000Z"
+        },
+        {
+          "id": "scr-attio-3",
+          "title": "Workspace Sign In",
+          "imageUrl": "/library/sample-attio/screens/login.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Login"
+          ],
+          "uiElements": [
+            "Card",
+            "Dialog"
+          ],
+          "flow": "Logging In",
+          "highlighted": false,
+          "viewport": "desktop",
+          "sourceUrl": "https://app.attio.com/login",
+          "createdAt": "2026-12-09T12:03:00.000Z"
+        }
+      ],
+      "flowGroups": [
+        {
+          "id": "flow-attio-signin",
+          "name": "Landing to CRM Workspace",
+          "flowCategory": "Logging In",
+          "description": "Public hero CTA through SSO login into the live deal pipeline.",
+          "screenIds": [
+            "scr-attio-1",
+            "scr-attio-3",
+            "scr-attio-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref-revolut",
+      "slug": "sample-revolut",
+      "name": "Revolut",
+      "tagline": "Send, spend, and save",
+      "url": "https://www.revolut.com",
+      "kind": "App",
+      "platforms": [
+        "Site",
+        "iOS"
+      ],
+      "categories": [
+        "Finance"
+      ],
+      "iconUrl": "/library/sample-revolut/icon.svg",
+      "featuredScreenId": "scr-revolut-1",
+      "featured": true,
+      "createdAt": "2026-12-08T14:00:00.000Z",
+      "updatedAt": "2026-12-10T18:00:00.000Z",
+      "screens": [
+        {
+          "id": "scr-revolut-1",
+          "title": "Change the Way You Money",
+          "imageUrl": "/library/sample-revolut/screens/landing.svg",
+          "platform": "Site",
+          "screenTypes": [
+            "Home"
+          ],
+          "uiElements": [
+            "Navigation Menu",
+            "Card"
+          ],
+          "flow": "Searching & Finding",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://www.revolut.com",
+          "createdAt": "2026-12-08T14:01:00.000Z"
+        },
+        {
+          "id": "scr-revolut-2",
+          "title": "Multi-Currency Accounts",
+          "imageUrl": "/library/sample-revolut/screens/accounts-ios.svg",
+          "platform": "iOS",
+          "screenTypes": [
+            "Home",
+            "Charts"
+          ],
+          "uiElements": [
+            "Card",
+            "Progress Indicator",
+            "Tabs"
+          ],
+          "flow": "Reporting",
+          "highlighted": true,
+          "viewport": "mobile",
+          "createdAt": "2026-12-08T14:02:00.000Z"
+        },
+        {
+          "id": "scr-revolut-3",
+          "title": "Instant Transfer & FX",
+          "imageUrl": "/library/sample-revolut/screens/transfer-ios.svg",
+          "platform": "iOS",
+          "screenTypes": [
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Card",
+            "Dialog"
+          ],
+          "flow": "Chatting & Sending",
+          "highlighted": false,
+          "viewport": "mobile",
+          "createdAt": "2026-12-08T14:03:00.000Z"
+        }
+      ],
+      "flowGroups": [
+        {
+          "id": "flow-revolut-send",
+          "name": "Account Overview to Transfer",
+          "flowCategory": "Chatting & Sending",
+          "description": "Reviewing multi-currency balances and initiating a peer transfer.",
+          "screenIds": [
+            "scr-revolut-2",
+            "scr-revolut-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref-linear",
+      "slug": "sample-linear",
+      "name": "Linear",
+      "tagline": "Plan and build products with speed",
+      "url": "https://linear.app",
+      "kind": "App",
+      "platforms": [
+        "Web"
+      ],
+      "categories": [
+        "Developer Tools",
+        "Productivity",
+        "Business"
+      ],
+      "iconUrl": "/library/sample-linear/icon.svg",
+      "featuredScreenId": "scr-linear-1",
+      "featured": true,
+      "createdAt": "2026-12-07T09:00:00.000Z",
+      "updatedAt": "2026-12-09T11:20:00.000Z",
+      "screens": [
+        {
+          "id": "scr-linear-1",
+          "title": "Cycle Board & Triage",
+          "imageUrl": "/library/sample-linear/screens/cycles.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Dashboard",
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Side Navigation",
+            "Card",
+            "Tabs"
+          ],
+          "flow": "Setting Up",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://linear.app",
+          "createdAt": "2026-12-07T09:05:00.000Z"
+        },
+        {
+          "id": "scr-linear-2",
+          "title": "Command Menu & Actions",
+          "imageUrl": "/library/sample-linear/screens/command.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Command Palette",
+            "Dialog",
+            "Navigation Menu"
+          ],
+          "flow": "Searching & Finding",
+          "highlighted": false,
+          "viewport": "desktop",
+          "createdAt": "2026-12-07T09:08:00.000Z"
+        }
+      ],
+      "flowGroups": []
+    },
+    {
+      "id": "ref-wise",
+      "slug": "sample-wise",
+      "name": "Wise",
+      "tagline": "Save when you send worldwide",
+      "url": "https://wise.com",
+      "kind": "Site",
+      "platforms": [
+        "Site",
+        "Web"
+      ],
+      "categories": [
+        "Finance",
+        "Business"
+      ],
+      "iconUrl": "/library/sample-wise/icon.svg",
+      "featuredScreenId": "scr-wise-1",
+      "featured": false,
+      "createdAt": "2026-12-06T16:00:00.000Z",
+      "updatedAt": "2026-12-08T08:15:00.000Z",
+      "screens": [
+        {
+          "id": "scr-wise-1",
+          "title": "Send Worldwide Hero",
+          "imageUrl": "/library/sample-wise/screens/landing.svg",
+          "platform": "Site",
+          "screenTypes": [
+            "Home",
+            "Pricing"
+          ],
+          "uiElements": [
+            "Navigation Menu",
+            "Card"
+          ],
+          "flow": "Setting Up",
+          "highlighted": true,
+          "viewport": "desktop",
+          "sourceUrl": "https://wise.com",
+          "createdAt": "2026-12-06T16:05:00.000Z"
+        },
+        {
+          "id": "scr-wise-2",
+          "title": "Live Exchange Rate Quote",
+          "imageUrl": "/library/sample-wise/screens/calculator.svg",
+          "platform": "Web",
+          "screenTypes": [
+            "Charts",
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Card",
+            "Dialog",
+            "Progress Indicator"
+          ],
+          "flow": "Reporting",
+          "highlighted": false,
+          "viewport": "desktop",
+          "sourceUrl": "https://wise.com/gb/currency-converter/",
+          "createdAt": "2026-12-06T16:10:00.000Z"
+        }
+      ],
+      "flowGroups": []
+    },
+    {
+      "id": "ref-duolingo",
+      "slug": "sample-duolingo",
+      "name": "Duolingo",
+      "tagline": "Gamified language learning for everyone",
+      "url": "https://www.duolingo.com",
+      "kind": "App",
+      "platforms": [
+        "iOS",
+        "Web"
+      ],
+      "categories": [
+        "Education",
+        "Health & Fitness"
+      ],
+      "iconUrl": "/library/sample-duolingo/icon.svg",
+      "featuredScreenId": "scr-duolingo-1",
+      "featured": false,
+      "createdAt": "2026-12-05T11:00:00.000Z",
+      "updatedAt": "2026-12-07T15:40:00.000Z",
+      "screens": [
+        {
+          "id": "scr-duolingo-1",
+          "title": "Daily Learning Path",
+          "imageUrl": "/library/sample-duolingo/screens/path-ios.svg",
+          "platform": "iOS",
+          "screenTypes": [
+            "Home",
+            "Onboarding"
+          ],
+          "uiElements": [
+            "Progress Indicator",
+            "Card",
+            "Navigation Menu"
+          ],
+          "flow": "Setting Up",
+          "highlighted": true,
+          "viewport": "mobile",
+          "createdAt": "2026-12-05T11:05:00.000Z"
+        },
+        {
+          "id": "scr-duolingo-2",
+          "title": "Streak Milestone Modal",
+          "imageUrl": "/library/sample-duolingo/screens/streak-ios.svg",
+          "platform": "iOS",
+          "screenTypes": [
+            "Dashboard"
+          ],
+          "uiElements": [
+            "Dialog",
+            "Progress Indicator"
+          ],
+          "flow": "Messages",
+          "highlighted": false,
+          "viewport": "mobile",
+          "createdAt": "2026-12-05T11:10:00.000Z"
+        }
+      ],
+      "flowGroups": [
+        {
+          "id": "flow-duolingo-streak",
+          "name": "Lesson Completion & Streak Celebration",
+          "flowCategory": "Setting Up",
+          "description": "Path progression transitioning into streak reinforcement dialog.",
+          "screenIds": [
+            "scr-duolingo-1",
+            "scr-duolingo-2"
+          ]
+        }
+      ]
+    }
+  ]
+}
