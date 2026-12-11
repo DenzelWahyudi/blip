@@ -133,6 +133,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
   const [library, setLibrary] = useState<LibraryData | null>(null);
   const [selectedRefId, setSelectedRefId] = useState<string>('__new__');
   const [draft, setDraft] = useState<DesignReference>(() => createEmptyReference());
+  const [formResetKey, setFormResetKey] = useState(0);
   const [sidebarSearch, setSidebarSearch] = useState('');
   const [showTaxonomyPanel, setShowTaxonomyPanel] = useState(false);
 
@@ -234,11 +235,17 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     setLibrary(null);
   };
 
-  const selectNewReference = () => {
+  const resetNewReferenceForm = () => {
     setSelectedRefId('__new__');
     setDraft(createEmptyReference());
     setCaptureUrlInput('');
+    setCustomSnapTitle('');
     setShowTaxonomyPanel(false);
+    setFormResetKey((prev) => prev + 1);
+  };
+
+  const selectNewReference = () => {
+    resetNewReferenceForm();
     setStatusBanner(null);
   };
 
@@ -453,6 +460,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
       showStatus('error', 'Name is required.');
       return;
     }
+    const isNewReference = selectedRefId === '__new__';
     setSaving(true);
     setStatusBanner(null);
     try {
@@ -462,9 +470,14 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
       };
       const res = await saveAdminReference(payload);
       setLibrary(res.library);
-      setDraft(structuredClone(res.reference));
-      setSelectedRefId(res.reference.id);
       onLibraryChanged(res.library);
+      if (isNewReference) {
+        resetNewReferenceForm();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setDraft(structuredClone(res.reference));
+        setSelectedRefId(res.reference.id);
+      }
       showStatus('success', `Saved "${res.reference.name}" to public/data/library.json.`);
     } catch (err) {
       showStatus('error', err instanceof Error ? err.message : 'Failed to save reference.');
@@ -748,7 +761,11 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
               }}
             />
           ) : (
-            <form onSubmit={handleSaveReference} className="space-y-6">
+            <form
+              key={`${selectedRefId}-${formResetKey}`}
+              onSubmit={handleSaveReference}
+              className="space-y-6"
+            >
               {/* URL Auto-Capture & Logged-In Browser Studio */}
               <section className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-[#171719]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
