@@ -159,6 +159,14 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     setStatusBanner({ type, text });
   }, []);
 
+  useEffect(() => {
+    if (!statusBanner) return;
+    const timer = window.setTimeout(() => {
+      setStatusBanner(null);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [statusBanner]);
+
   const loadWorkspace = useCallback(async () => {
     const [lib, session] = await Promise.all([fetchAdminLibrary(), getInteractiveSession()]);
     setLibrary(lib);
