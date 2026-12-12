@@ -1665,11 +1665,11 @@ function TaxonomyEditorPanel({
   });
   const [saving, setSaving] = useState(false);
 
-  const buckets: Array<{ key: keyof TaxonomyConfig; title: string }> = [
-    { key: 'categories', title: 'Categories' },
-    { key: 'screenTypes', title: 'Screen Types' },
-    { key: 'uiElements', title: 'UI Elements' },
-    { key: 'flows', title: 'Flows' },
+  const buckets: Array<{ key: keyof TaxonomyConfig; title: string; placeholder: string }> = [
+    { key: 'categories', title: 'Categories', placeholder: 'Add category...' },
+    { key: 'screenTypes', title: 'Screen Types', placeholder: 'Add screen type...' },
+    { key: 'uiElements', title: 'UI Elements', placeholder: 'Add UI element...' },
+    { key: 'flows', title: 'Flows', placeholder: 'Add flow...' },
   ];
 
   const addTag = (key: keyof TaxonomyConfig) => {
@@ -1712,7 +1712,7 @@ function TaxonomyEditorPanel({
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {buckets.map(({ key, title }) => (
+        {buckets.map(({ key, title, placeholder }) => (
           <div
             key={key}
             className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
@@ -1754,7 +1754,7 @@ function TaxonomyEditorPanel({
                     addTag(key);
                   }
                 }}
-                placeholder={`Add ${title.slice(0, -1).toLowerCase()}...`}
+                placeholder={placeholder}
                 className="flex-1 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-900 outline-none dark:border-neutral-700 dark:bg-[#111113] dark:text-white"
               />
               <button
