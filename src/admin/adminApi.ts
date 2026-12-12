@@ -72,25 +72,6 @@ export function deleteAdminReference(id: string) {
   );
 }
 
-export function uploadAdminAsset(payload: {
-  slug: string;
-  kind: 'icon' | 'screen';
-  filename: string;
-  base64Data: string;
-}) {
-  return apiJson<{ imageUrl: string }>('/api/admin/upload', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-}
-
-export function deleteAdminAsset(imageUrl: string) {
-  return apiJson<{ ok: boolean }>('/api/admin/delete-asset', {
-    method: 'POST',
-    body: JSON.stringify({ imageUrl }),
-  });
-}
-
 export function quickCaptureUrl(payload: {
   url: string;
   slug?: string;

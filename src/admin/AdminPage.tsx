@@ -38,7 +38,6 @@ import {
   checkAdminAuthStatus,
   clearInteractiveProfile,
   closeInteractiveSession,
-  deleteAdminAsset,
   deleteAdminReference,
   fetchAdminLibrary,
   getInteractiveSession,
@@ -49,7 +48,6 @@ import {
   saveAdminTaxonomy,
   snapInteractiveSession,
   startInteractiveSession,
-  uploadAdminAsset,
 } from './adminApi';
 
 interface AdminPageProps {
@@ -90,6 +88,20 @@ function slugifyText(value: string): string {
     .slice(0, 64);
 }
 
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const EXT_TO_IMAGE_MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  svg: 'image/svg+xml',
+  ico: 'image/x-icon',
+};
+const SUPPORTED_IMAGE_DATA_URL_RE =
+  /^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)(?:;[^;,]+)*;base64,/i;
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -99,9 +111,22 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-function extractSlugFromAssetUrl(urlPath?: string): string {
-  if (!urlPath || !urlPath.startsWith('/library/')) return '';
-  return urlPath.split('/')[2] ?? '';
+async function readValidatedImageDataUrl(file: File): Promise<string> {
+  if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
+    throw new Error(`${file.name} must be non-empty and under 20 MB.`);
+  }
+  const dataUrl = await readFileAsDataUrl(file);
+  if (SUPPORTED_IMAGE_DATA_URL_RE.test(dataUrl)) {
+    return dataUrl;
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const fallbackMime = EXT_TO_IMAGE_MIME[ext];
+  if (fallbackMime && dataUrl.startsWith('data:application/octet-stream;base64,')) {
+    return dataUrl.replace('data:application/octet-stream;base64,', `data:${fallbackMime};base64,`);
+  }
+  throw new Error(
+    `Unsupported image format for ${file.name}. Use PNG, JPG, WebP, SVG, ICO, GIF, or AVIF.`,
+  );
 }
 
 function draftToScreenItem(draft: CapturedScreenDraft): ScreenItem {
@@ -260,12 +285,9 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     newScreens: CapturedScreenDraft[],
   ) => {
     const converted = newScreens.map(draftToScreenItem);
-    const capturedSlug =
-      extractSlugFromAssetUrl(newScreens[0]?.imageUrl) ||
-      extractSlugFromAssetUrl(meta.iconUrl);
     setDraft((prev) => {
       const nextSlug =
-        prev.slug || slugifyText(meta.name || meta.canonicalUrl) || capturedSlug;
+        prev.slug || slugifyText(meta.name) || slugifyText(meta.canonicalUrl);
       const alignedScreens = converted.map((s) => ({
         ...s,
         platform: prev.platform,
@@ -387,21 +409,14 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
 
   const handleUploadIcon = async (file: File | undefined) => {
     if (!file) return;
-    const slug = draft.slug || slugifyText(draft.name || draft.url || 'custom');
     try {
-      const base64Data = await readFileAsDataUrl(file);
-      const { imageUrl } = await uploadAdminAsset({
-        slug,
-        kind: 'icon',
-        filename: file.name,
-        base64Data,
-      });
+      const dataUrl = await readValidatedImageDataUrl(file);
       setDraft((prev) => ({
         ...prev,
-        slug: prev.slug || slug,
-        iconUrl: imageUrl,
+        slug: prev.slug || slugifyText(prev.name || prev.url),
+        iconUrl: dataUrl,
       }));
-      showStatus('success', 'Uploaded icon image.');
+      showStatus('success', 'Staged icon image. Click Save Reference to store it in the library.');
     } catch (err) {
       showStatus('error', err instanceof Error ? err.message : 'Icon upload failed.');
     }
@@ -409,22 +424,15 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
 
   const handleUploadScreens = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const slug = draft.slug || slugifyText(draft.name || draft.url || 'custom');
     try {
       const uploadedScreens: ScreenItem[] = [];
       for (const file of Array.from(files)) {
-        const base64Data = await readFileAsDataUrl(file);
-        const { imageUrl } = await uploadAdminAsset({
-          slug,
-          kind: 'screen',
-          filename: file.name,
-          base64Data,
-        });
+        const dataUrl = await readValidatedImageDataUrl(file);
         const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
         uploadedScreens.push({
           id: `scr-${crypto.randomUUID().slice(0, 8)}`,
           title: cleanTitle || 'Uploaded Screen',
-          imageUrl,
+          imageUrl: dataUrl,
           platform: draft.platform,
           screenTypes: [],
           uiElements: [],
@@ -437,12 +445,15 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
         const nextScreens = [...prev.screens, ...uploadedScreens];
         return {
           ...prev,
-          slug: prev.slug || slug,
+          slug: prev.slug || slugifyText(prev.name || prev.url),
           featuredScreenId: prev.featuredScreenId || nextScreens[0]?.id,
           screens: nextScreens,
         };
       });
-      showStatus('success', `Uploaded ${uploadedScreens.length} screen(s).`);
+      showStatus(
+        'success',
+        `Staged ${uploadedScreens.length} screen(s). Click Save Reference to store them in the library.`,
+      );
     } catch (err) {
       showStatus('error', err instanceof Error ? err.message : 'Screen upload failed.');
     }
@@ -1032,7 +1043,10 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                           type="file"
                           accept="image/*"
                           className="hidden"
-                          onChange={(e) => handleUploadIcon(e.target.files?.[0])}
+                          onChange={(e) => {
+                            void handleUploadIcon(e.target.files?.[0]);
+                            e.target.value = '';
+                          }}
                         />
                       </label>
                     </div>
@@ -1150,7 +1164,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                           });
                         }}
                         onRemove={() => {
-                          void deleteAdminAsset(screen.imageUrl).catch(() => undefined);
                           setDraft((p) => {
                             const nextScreens = p.screens.filter((s) => s.id !== screen.id);
                             return {

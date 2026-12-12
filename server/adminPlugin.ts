@@ -11,10 +11,11 @@ import type {
   PlatformKind,
   TaxonomyConfig,
 } from '../src/types/library.ts';
-import { CaptureManager, sanitizeSlug } from './captureManager.ts';
+import { CaptureManager, parseImageDataUrl, sanitizeSlug } from './captureManager.ts';
 
 const COOKIE_NAME = 'blip_admin_session';
 const MAX_BODY_BYTES = 25 * 1024 * 1024;
+const MAX_REFERENCE_BODY_BYTES = 150 * 1024 * 1024;
 
 function isLoopbackRequest(req: IncomingMessage): boolean {
   const remote = req.socket.remoteAddress ?? '';
@@ -56,14 +57,18 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(JSON.stringify(payload));
 }
 
-async function readJsonBody<T>(req: IncomingMessage): Promise<T> {
+async function readJsonBody<T>(
+  req: IncomingMessage,
+  maxBytes = MAX_BODY_BYTES,
+): Promise<T> {
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of req) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buf.length;
-    if (total > MAX_BODY_BYTES) {
-      throw new Error('Request payload exceeds 25 MB limit.');
+    if (total > maxBytes) {
+      const limitMb = Math.round(maxBytes / (1024 * 1024));
+      throw new Error(`Request payload exceeds ${limitMb} MB limit.`);
     }
     chunks.push(buf);
   }
@@ -229,12 +234,87 @@ export function localAdminPlugin(): Plugin {
     pruneEmptySlugDirs(slugToPrune);
   };
 
+  const materializePendingAssets = (
+    ref: DesignReference,
+  ): { reference: DesignReference; writtenAbsPaths: string[] } => {
+    interface PendingWrite {
+      absPath: string;
+      publicUrl: string;
+      buffer: Buffer;
+      apply: (url: string) => void;
+    }
+
+    const pendingWrites: PendingWrite[] = [];
+    const safeSlug = sanitizeSlug(ref.slug);
+    let nextIconUrl = ref.iconUrl;
+    const nextScreens = ref.screens.map((s) => ({ ...s }));
+
+    // Parse and validate every pending data URL before touching the filesystem.
+    if (nextIconUrl.startsWith('data:')) {
+      const { buffer, ext } = parseImageDataUrl(nextIconUrl);
+      const filename = `icon-${Date.now()}.${ext}`;
+      pendingWrites.push({
+        absPath: path.join(baseLibraryDir(), safeSlug, filename),
+        publicUrl: `/library/${safeSlug}/${filename}`,
+        buffer,
+        apply: (url) => {
+          nextIconUrl = url;
+        },
+      });
+    }
+
+    for (let i = 0; i < nextScreens.length; i += 1) {
+      const screen = nextScreens[i];
+      if (!screen.imageUrl.startsWith('data:')) continue;
+      const { buffer, ext } = parseImageDataUrl(screen.imageUrl);
+      const label = screen.viewport ? `-${screen.viewport}` : '';
+      const filename = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}${label}.${ext}`;
+      pendingWrites.push({
+        absPath: path.join(baseLibraryDir(), safeSlug, 'screens', filename),
+        publicUrl: `/library/${safeSlug}/screens/${filename}`,
+        buffer,
+        apply: (url) => {
+          nextScreens[i] = { ...nextScreens[i], imageUrl: url };
+        },
+      });
+    }
+
+    const writtenAbsPaths: string[] = [];
+    try {
+      for (const item of pendingWrites) {
+        fs.mkdirSync(path.dirname(item.absPath), { recursive: true });
+        fs.writeFileSync(item.absPath, item.buffer);
+        writtenAbsPaths.push(item.absPath);
+        item.apply(item.publicUrl);
+      }
+    } catch (err) {
+      for (const writtenPath of writtenAbsPaths) {
+        fs.rmSync(writtenPath, { force: true });
+      }
+      pruneEmptySlugDirs(safeSlug);
+      throw err;
+    }
+
+    return {
+      reference: {
+        ...ref,
+        iconUrl: nextIconUrl,
+        screens: nextScreens,
+      },
+      writtenAbsPaths,
+    };
+  };
+
   const relocateAndPruneReferenceAssets = (
     ref: DesignReference,
     otherRefs: DesignReference[],
+    previousSlug?: string,
   ): DesignReference => {
     const otherUrls = collectReferencedUrls(otherRefs);
     const touchedOldSlugs = new Set<string>();
+    if (previousSlug && previousSlug !== ref.slug) {
+      touchedOldSlugs.add(previousSlug);
+    }
 
     const relocateOne = (assetUrl: string, kind: 'icon' | 'screen'): string => {
       const resolved = resolveLibraryAsset(assetUrl);
@@ -429,21 +509,29 @@ export function localAdminPlugin(): Plugin {
           }
 
           if (pathname === '/api/admin/references' && method === 'POST') {
-            const incoming = await readJsonBody<DesignReference>(req);
+            const incoming = await readJsonBody<DesignReference>(req, MAX_REFERENCE_BODY_BYTES);
+            if (!incoming.name?.trim()) {
+              sendJson(res, 400, { error: 'Name is required.' });
+              return;
+            }
+
             const lib = readLibrary();
             const now = new Date().toISOString();
 
             const normalizedSlug = sanitizeSlug(incoming.slug || incoming.name);
             const existingIdx = lib.references.findIndex((r) => r.id === incoming.id);
-            let finalSlug = normalizedSlug;
+            const existingRef = existingIdx >= 0 ? lib.references[existingIdx] : undefined;
+            const otherRefs =
+              existingIdx >= 0
+                ? lib.references.filter((_, idx) => idx !== existingIdx)
+                : lib.references;
 
-            if (existingIdx === -1) {
-              const taken = new Set(lib.references.map((r) => r.slug));
-              let counter = 2;
-              while (taken.has(finalSlug)) {
-                finalSlug = `${normalizedSlug}-${counter}`;
-                counter += 1;
-              }
+            let finalSlug = normalizedSlug;
+            const taken = new Set(otherRefs.map((r) => r.slug));
+            let counter = 2;
+            while (taken.has(finalSlug)) {
+              finalSlug = `${normalizedSlug}-${counter}`;
+              counter += 1;
             }
 
             const sanitizedIncoming = { ...incoming } as DesignReference & {
@@ -464,11 +552,12 @@ export function localAdminPlugin(): Plugin {
               id: incoming.id || `ref-${crypto.randomUUID().slice(0, 8)}`,
               slug: finalSlug,
               name: incoming.name.trim(),
-              tagline: incoming.tagline.trim(),
-              url: incoming.url.trim(),
+              tagline: (incoming.tagline ?? '').trim(),
+              url: (incoming.url ?? '').trim(),
               platform: resolvedPlatform,
-              categories: incoming.categories.filter(Boolean),
-              screens: incoming.screens.map((s) => ({
+              categories: (Array.isArray(incoming.categories) ? incoming.categories : []).filter(Boolean),
+              iconUrl: incoming.iconUrl ?? '',
+              screens: (Array.isArray(incoming.screens) ? incoming.screens : []).map((s) => ({
                 ...s,
                 platform: resolvedPlatform,
               })),
@@ -477,22 +566,33 @@ export function localAdminPlugin(): Plugin {
               updatedAt: now,
             };
 
-            const otherRefs =
-              existingIdx >= 0
-                ? lib.references.filter((_, idx) => idx !== existingIdx)
-                : lib.references;
-            const cleanedRef = relocateAndPruneReferenceAssets(baseCleanedRef, otherRefs);
+            const { reference: materializedRef, writtenAbsPaths } =
+              materializePendingAssets(baseCleanedRef);
 
-            if (existingIdx >= 0) {
-              lib.references[existingIdx] = cleanedRef;
-            } else {
-              lib.references.unshift(cleanedRef);
+            try {
+              const cleanedRef = relocateAndPruneReferenceAssets(
+                materializedRef,
+                otherRefs,
+                existingRef?.slug,
+              );
+
+              if (existingIdx >= 0) {
+                lib.references[existingIdx] = cleanedRef;
+              } else {
+                lib.references.unshift(cleanedRef);
+              }
+
+              lib.taxonomy = mergeTaxonomyFromReference(lib.taxonomy, cleanedRef);
+              writeLibrary(lib);
+              sendJson(res, 200, { reference: cleanedRef, library: lib });
+              return;
+            } catch (err) {
+              for (const writtenPath of writtenAbsPaths) {
+                fs.rmSync(writtenPath, { force: true });
+              }
+              pruneEmptySlugDirs(finalSlug);
+              throw err;
             }
-
-            lib.taxonomy = mergeTaxonomyFromReference(lib.taxonomy, cleanedRef);
-            writeLibrary(lib);
-            sendJson(res, 200, { reference: cleanedRef, library: lib });
-            return;
           }
 
           if (pathname.startsWith('/api/admin/references/') && method === 'DELETE') {
@@ -507,27 +607,6 @@ export function localAdminPlugin(): Plugin {
             writeLibrary(lib);
             cleanupDeletedReferenceAssets(target, lib.references);
             sendJson(res, 200, { ok: true, library: lib });
-            return;
-          }
-
-          if (pathname === '/api/admin/upload' && method === 'POST') {
-            const body = await readJsonBody<{
-              slug: string;
-              kind: 'icon' | 'screen';
-              filename: string;
-              base64Data: string;
-            }>(req);
-            const imageUrl = captureManager.saveUploadedImage(body);
-            sendJson(res, 200, { imageUrl });
-            return;
-          }
-
-          if (pathname === '/api/admin/delete-asset' && method === 'POST') {
-            const body = await readJsonBody<{ imageUrl: string }>(req);
-            if (body.imageUrl) {
-              removeSingleAssetSafe(body.imageUrl);
-            }
-            sendJson(res, 200, { ok: true });
             return;
           }
 

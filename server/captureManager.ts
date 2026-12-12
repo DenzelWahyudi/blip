@@ -45,6 +45,47 @@ interface ActiveInteractiveSession {
 }
 
 const BROWSER_CHANNELS: Array<'chrome' | 'msedge' | undefined> = ['chrome', 'msedge', undefined];
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const IMAGE_MIME_BY_EXT: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  ico: 'image/x-icon',
+  gif: 'image/gif',
+  avif: 'image/avif',
+};
+
+export function bufferToImageDataUrl(buffer: Buffer, ext: string): string {
+  const normalizedExt = ext === 'jpeg' ? 'jpg' : ext.toLowerCase();
+  const mime = IMAGE_MIME_BY_EXT[normalizedExt] ?? 'image/png';
+  return `data:${mime};base64,${buffer.toString('base64')}`;
+}
+
+export function parseImageDataUrl(dataUrl: string): { buffer: Buffer; ext: string } {
+  const match = dataUrl.match(
+    /^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)(?:;[^;,]+)*;base64,(.+)$/i,
+  );
+  if (!match) {
+    throw new Error('Invalid image data URL. Supported formats: PNG, JPG, WebP, SVG, ICO, GIF, AVIF.');
+  }
+  const subtype = match[1].toLowerCase();
+  const rawBase64 = match[2];
+  const ext =
+    subtype === 'svg+xml'
+      ? 'svg'
+      : subtype === 'jpeg'
+        ? 'jpg'
+        : subtype === 'x-icon' || subtype === 'vnd.microsoft.icon'
+          ? 'ico'
+          : subtype;
+
+  const buffer = Buffer.from(rawBase64, 'base64');
+  if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES) {
+    throw new Error('Image must be non-empty and under 20 MB.');
+  }
+  return { buffer, ext };
+}
 
 export function sanitizeSlug(input: string): string {
   const cleaned = input
@@ -291,19 +332,16 @@ function extFromContentType(contentType: string, urlStr: string): string {
   if (ct.includes('jpeg') || ct.includes('jpg')) return 'jpg';
   if (ct.includes('icon') || ct.includes('x-icon')) return 'ico';
   const extMatch = new URL(urlStr).pathname.match(/\.(svg|png|webp|jpg|jpeg|ico)$/i);
-  return extMatch ? extMatch[1].toLowerCase() : 'png';
+  const ext = extMatch ? extMatch[1].toLowerCase() : 'png';
+  return ext === 'jpeg' ? 'jpg' : ext;
 }
 
-async function downloadIcon(
+async function downloadIconAsDataUrl(
   context: BrowserContext,
-  publicDir: string,
-  slug: string,
   pageUrl: string,
   candidates: DomSnapshot['iconCandidates'],
 ): Promise<string | undefined> {
   const urls = pickBestIconUrl(pageUrl, candidates);
-  const targetDir = path.join(publicDir, 'library', slug);
-  fs.mkdirSync(targetDir, { recursive: true });
 
   for (const candidateUrl of urls.slice(0, 4)) {
     try {
@@ -317,9 +355,7 @@ async function downloadIcon(
       const buffer = await response.body();
       if (buffer.length < 64 || buffer.length > 2 * 1024 * 1024) continue;
       const ext = extFromContentType(ct, candidateUrl);
-      const filename = `icon.${ext}`;
-      fs.writeFileSync(path.join(targetDir, filename), buffer);
-      return `/library/${slug}/${filename}`;
+      return bufferToImageDataUrl(buffer, ext);
     } catch {
       // Try next icon candidate
     }
@@ -373,26 +409,10 @@ async function launchPersistentWithFallback(userDataDir: string): Promise<Browse
 
 export class CaptureManager {
   private readonly rootDir: string;
-  private readonly publicDir: string;
   private activeSession: ActiveInteractiveSession | null = null;
 
   constructor(rootDir: string) {
     this.rootDir = rootDir;
-    this.publicDir = path.join(rootDir, 'public');
-  }
-
-  private resolveSafeScreenFile(slug: string, label: string): {
-    absPath: string;
-    publicUrl: string;
-  } {
-    const safeSlug = sanitizeSlug(slug);
-    const screensDir = path.join(this.publicDir, 'library', safeSlug, 'screens');
-    fs.mkdirSync(screensDir, { recursive: true });
-    const filename = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}-${label}.png`;
-    return {
-      absPath: path.join(screensDir, filename),
-      publicUrl: `/library/${safeSlug}/screens/${filename}`,
-    };
   }
 
   private buildMetadataSuggestion(
@@ -422,7 +442,6 @@ export class CaptureManager {
   }): Promise<QuickCaptureResponse> {
     const targetUrl = normalizeTargetUrl(options.url);
     const parsed = new URL(targetUrl);
-    const slug = sanitizeSlug(options.slug || parsed.hostname);
 
     const browser = await launchBrowserWithFallback(true);
     try {
@@ -437,11 +456,9 @@ export class CaptureManager {
       const finalUrl = page.url();
       const dom = await inspectDom(page);
       const heuristics = inferHeuristics(finalUrl, dom);
-      const iconUrl = await downloadIcon(context, this.publicDir, slug, finalUrl, dom.iconCandidates);
+      const iconUrl = await downloadIconAsDataUrl(context, finalUrl, dom.iconCandidates);
 
-      const desktopTarget = this.resolveSafeScreenFile(slug, options.fullPage ? 'full' : 'desktop');
-      await page.screenshot({
-        path: desktopTarget.absPath,
+      const desktopBuffer = await page.screenshot({
         fullPage: Boolean(options.fullPage),
       });
 
@@ -449,7 +466,7 @@ export class CaptureManager {
         {
           tempId: crypto.randomUUID(),
           title: dom.h1 || dom.title || `${cleanBrandName(dom.title, dom.siteName, parsed)} Screen`,
-          imageUrl: desktopTarget.publicUrl,
+          imageUrl: bufferToImageDataUrl(desktopBuffer, 'png'),
           platform: 'Web',
           viewport: options.fullPage ? 'fullpage' : 'desktop',
           sourceUrl: finalUrl,
@@ -469,15 +486,13 @@ export class CaptureManager {
           const mobilePage = await mobileContext.newPage();
           await mobilePage.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
           await settlePage(mobilePage);
-          const mobileTarget = this.resolveSafeScreenFile(slug, 'mobile');
-          await mobilePage.screenshot({
-            path: mobileTarget.absPath,
+          const mobileBuffer = await mobilePage.screenshot({
             fullPage: false,
           });
           screens.push({
             tempId: crypto.randomUUID(),
             title: `${dom.title || cleanBrandName(dom.title, dom.siteName, parsed)} (Mobile)`,
-            imageUrl: mobileTarget.publicUrl,
+            imageUrl: bufferToImageDataUrl(mobileBuffer, 'png'),
             platform: 'Web',
             viewport: 'mobile',
             sourceUrl: mobilePage.url(),
@@ -597,7 +612,6 @@ export class CaptureManager {
       throw new Error('No active browser capture session. Launch the browser first.');
     }
 
-    const slug = sanitizeSlug(options.slug || this.activeSession.slug);
     const viewportMode: ViewportKind = options.viewport ?? 'desktop';
 
     const originalSize = page.viewportSize();
@@ -612,17 +626,13 @@ export class CaptureManager {
     const currentUrl = page.url();
     const dom = await inspectDom(page);
     const heuristics = inferHeuristics(currentUrl, dom);
-    const iconUrl = await downloadIcon(
+    const iconUrl = await downloadIconAsDataUrl(
       this.activeSession.context,
-      this.publicDir,
-      slug,
       currentUrl,
       dom.iconCandidates,
     );
 
-    const target = this.resolveSafeScreenFile(slug, viewportMode);
-    await page.screenshot({
-      path: target.absPath,
+    const screenshotBuffer = await page.screenshot({
       fullPage: viewportMode === 'fullpage',
     });
 
@@ -638,7 +648,7 @@ export class CaptureManager {
       screen: {
         tempId: crypto.randomUUID(),
         title: options.title?.trim() || (viewportMode === 'mobile' ? `${fallbackTitle} (Mobile)` : fallbackTitle),
-        imageUrl: target.publicUrl,
+        imageUrl: bufferToImageDataUrl(screenshotBuffer, 'png'),
         platform: options.platform ?? 'Web',
         viewport: viewportMode,
         sourceUrl: currentUrl,
@@ -672,46 +682,5 @@ export class CaptureManager {
     if (fs.existsSync(profileDir)) {
       fs.rmSync(profileDir, { recursive: true, force: true });
     }
-  }
-
-  saveUploadedImage(options: {
-    slug: string;
-    kind: 'icon' | 'screen';
-    filename: string;
-    base64Data: string;
-  }): string {
-    const safeSlug = sanitizeSlug(options.slug);
-    const match = options.base64Data.match(/^data:image\/(png|jpeg|jpg|webp|svg\+xml|x-icon|vnd\.microsoft\.icon);base64,(.+)$/i);
-    const rawBase64 = match ? match[2] : options.base64Data;
-    const extRaw = match ? match[1].toLowerCase() : path.extname(options.filename).replace('.', '').toLowerCase();
-    const ext =
-      extRaw === 'svg+xml'
-        ? 'svg'
-        : extRaw === 'jpeg'
-          ? 'jpg'
-          : extRaw === 'x-icon' || extRaw === 'vnd.microsoft.icon'
-            ? 'ico'
-            : ['png', 'jpg', 'webp', 'svg', 'ico'].includes(extRaw)
-              ? extRaw
-              : 'png';
-
-    const buffer = Buffer.from(rawBase64, 'base64');
-    if (buffer.length === 0 || buffer.length > 20 * 1024 * 1024) {
-      throw new Error('Image must be non-empty and under 20 MB.');
-    }
-
-    if (options.kind === 'icon') {
-      const dir = path.join(this.publicDir, 'library', safeSlug);
-      fs.mkdirSync(dir, { recursive: true });
-      const file = `icon-${Date.now()}.${ext}`;
-      fs.writeFileSync(path.join(dir, file), buffer);
-      return `/library/${safeSlug}/${file}`;
-    }
-
-    const dir = path.join(this.publicDir, 'library', safeSlug, 'screens');
-    fs.mkdirSync(dir, { recursive: true });
-    const file = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
-    fs.writeFileSync(path.join(dir, file), buffer);
-    return `/library/${safeSlug}/screens/${file}`;
   }
 }
