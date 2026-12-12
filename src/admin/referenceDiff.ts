@@ -1,14 +1,19 @@
 import type { DesignReference, FlowGroup, ScreenItem } from '../types/library';
 
-export type ReferenceChangeKind = 'added' | 'removed' | 'modified' | 'reordered';
-export type ReferenceChangeSection = 'Metadata' | 'Screens' | 'Flow Sequences';
+export type ChangeKind = 'added' | 'removed' | 'modified' | 'reordered';
 
-export interface ReferenceChangeItem {
+export interface ChangeSummaryItem {
   id: string;
-  section: ReferenceChangeSection;
-  kind: ReferenceChangeKind;
+  kind: ChangeKind;
   label: string;
   detail: string;
+}
+
+export type ReferenceChangeKind = ChangeKind;
+export type ReferenceChangeSection = 'Metadata' | 'Screens' | 'Flow Sequences';
+
+export interface ReferenceChangeItem extends ChangeSummaryItem {
+  section: ReferenceChangeSection;
 }
 
 function truncateText(value: string, maxLength = 56): string {
@@ -22,7 +27,7 @@ function formatTextTransition(prev: string, next: string): string {
   return `"${truncateText(prev)}" → "${truncateText(next)}"`;
 }
 
-function diffTagSets(prevTags: string[], nextTags: string[]): {
+export function diffTagSets(prevTags: string[], nextTags: string[]): {
   added: string[];
   removed: string[];
 } {

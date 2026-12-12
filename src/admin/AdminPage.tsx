@@ -49,8 +49,9 @@ import {
   snapInteractiveSession,
   startInteractiveSession,
 } from './adminApi';
-import { ReferenceChangesPanel } from './ReferenceChangesPanel';
+import { ChangesPanel } from './ChangesPanel';
 import { diffDesignReferences, hasNewReferenceChanges } from './referenceDiff';
+import { diffTaxonomyBucket, diffTaxonomyConfigs } from './taxonomyDiff';
 
 interface AdminPageProps {
   onBackToSite: () => void;
@@ -479,6 +480,17 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
       : true
     : hasNewReferenceChanges(draft);
 
+  const taxonomy = useMemo<TaxonomyConfig>(
+    () =>
+      library?.taxonomy ?? {
+        categories: [],
+        screenTypes: [],
+        uiElements: [],
+        flows: [],
+      },
+    [library],
+  );
+
   const handleSaveReference = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasChanges) {
@@ -619,13 +631,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
       </div>
     );
   }
-
-  const taxonomy = library?.taxonomy ?? {
-    categories: [],
-    screenTypes: [],
-    uiElements: [],
-    flows: [],
-  };
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
@@ -786,12 +791,22 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
         <div className="space-y-6 lg:col-span-8 xl:col-span-9">
           {showTaxonomyPanel ? (
             <TaxonomyEditorPanel
+              key={library ? 'loaded' : 'loading'}
               taxonomy={taxonomy}
               onSave={async (nextTax) => {
-                const updated = await saveAdminTaxonomy(nextTax);
-                setLibrary(updated);
-                onLibraryChanged(updated);
-                showStatus('success', 'Taxonomy tags updated.');
+                try {
+                  const updated = await saveAdminTaxonomy(nextTax);
+                  setLibrary(updated);
+                  onLibraryChanged(updated);
+                  showStatus('success', 'Taxonomy tags updated.');
+                  return updated.taxonomy;
+                } catch (err) {
+                  showStatus(
+                    'error',
+                    err instanceof Error ? err.message : 'Failed to save taxonomy.',
+                  );
+                  return null;
+                }
               }}
             />
           ) : (
@@ -975,7 +990,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
 
                 {isEditingExisting && existingRefChanges.length > 0 && (
                   <div className="mb-4">
-                    <ReferenceChangesPanel changes={existingRefChanges} />
+                    <ChangesPanel changes={existingRefChanges} />
                   </div>
                 )}
 
@@ -1232,7 +1247,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
               {/* Bottom Save Action */}
               <div className="space-y-3">
                 {isEditingExisting && existingRefChanges.length > 0 && (
-                  <ReferenceChangesPanel changes={existingRefChanges} compact />
+                  <ChangesPanel changes={existingRefChanges} compact />
                 )}
                 <div className="flex flex-wrap items-center justify-end gap-3">
                   {!hasChanges && (
@@ -1654,9 +1669,9 @@ function TaxonomyEditorPanel({
   onSave,
 }: {
   taxonomy: TaxonomyConfig;
-  onSave: (next: TaxonomyConfig) => Promise<void>;
+  onSave: (next: TaxonomyConfig) => Promise<TaxonomyConfig | null>;
 }) {
-  const [draftTax, setDraftTax] = useState<TaxonomyConfig>(taxonomy);
+  const [draftTax, setDraftTax] = useState<TaxonomyConfig>(() => structuredClone(taxonomy));
   const [newTags, setNewTags] = useState<Record<keyof TaxonomyConfig, string>>({
     categories: '',
     screenTypes: '',
@@ -1664,6 +1679,12 @@ function TaxonomyEditorPanel({
     flows: '',
   });
   const [saving, setSaving] = useState(false);
+
+  const changes = useMemo(
+    () => diffTaxonomyConfigs(taxonomy, draftTax),
+    [taxonomy, draftTax],
+  );
+  const hasChanges = changes.length > 0;
 
   const buckets: Array<{ key: keyof TaxonomyConfig; title: string; placeholder: string }> = [
     { key: 'categories', title: 'Categories', placeholder: 'Add category...' },
@@ -1683,11 +1704,24 @@ function TaxonomyEditorPanel({
 
   return (
     <div className="space-y-6 rounded-2xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-[#171719]">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-neutral-950 dark:text-white">
-            Global Taxonomy Tags
-          </h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-base font-bold text-neutral-950 dark:text-white">
+              Global Taxonomy Tags
+            </h2>
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                hasChanges
+                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                  : 'border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400'
+              }`}
+            >
+              {hasChanges
+                ? `${changes.length} ${changes.length === 1 ? 'change' : 'changes'}`
+                : 'No changes'}
+            </span>
+          </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
             Configure the Categories, Screen Types, UI Elements, and Flows shown on the explore
             page.
@@ -1695,78 +1729,125 @@ function TaxonomyEditorPanel({
         </div>
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || !hasChanges}
+          title={!hasChanges ? 'Make a change before saving' : undefined}
           onClick={async () => {
+            if (!hasChanges) return;
             setSaving(true);
             try {
-              await onSave(draftTax);
+              const saved = await onSave(draftTax);
+              if (saved) {
+                setDraftTax(structuredClone(saved));
+              }
             } finally {
               setSaving(false);
             }
           }}
-          className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-950"
+          className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-neutral-900 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:disabled:hover:bg-white"
         >
-          <Save className="h-3.5 w-3.5" />
+          {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
           Save Taxonomy
         </button>
       </div>
 
+      {hasChanges && <ChangesPanel changes={changes} />}
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {buckets.map(({ key, title, placeholder }) => (
-          <div
-            key={key}
-            className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
-          >
-            <h3 className="mb-3 text-sm font-semibold text-neutral-900 dark:text-white">
-              {title}
-            </h3>
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {draftTax[key].map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraftTax((prev) => ({
-                        ...prev,
-                        [key]: prev[key].filter((t) => t !== tag),
-                      }))
+        {buckets.map(({ key, title, placeholder }) => {
+          const bucketDiff = diffTaxonomyBucket(taxonomy[key], draftTax[key]);
+          const addedSet = new Set(bucketDiff.added);
+
+          return (
+            <div
+              key={key}
+              className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
+                  {title}
+                </h3>
+                {(bucketDiff.added.length > 0 ||
+                  bucketDiff.removed.length > 0 ||
+                  bucketDiff.reordered) && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {bucketDiff.added.length > 0 && (
+                      <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        +{bucketDiff.added.length}
+                      </span>
+                    )}
+                    {bucketDiff.removed.length > 0 && (
+                      <span className="inline-flex items-center rounded-full border border-red-500/30 bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:text-red-300">
+                        -{bucketDiff.removed.length}
+                      </span>
+                    )}
+                    {bucketDiff.reordered && (
+                      <span className="inline-flex items-center rounded-full border border-blue-500/30 bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                        Reordered
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {draftTax[key].map((tag) => {
+                  const isAdded = addedSet.has(tag);
+                  return (
+                    <span
+                      key={tag}
+                      title={isAdded ? 'Unsaved addition' : undefined}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        isAdded
+                          ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200'
+                      }`}
+                    >
+                      {tag}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraftTax((prev) => ({
+                            ...prev,
+                            [key]: prev[key].filter((t) => t !== tag),
+                          }))
+                        }
+                        className={`ml-0.5 ${
+                          isAdded
+                            ? 'text-emerald-600/70 hover:text-red-500 dark:text-emerald-300/70'
+                            : 'text-neutral-400 hover:text-red-500'
+                        }`}
+                        aria-label={`Remove ${tag}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newTags[key]}
+                  onChange={(e) => setNewTags((p) => ({ ...p, [key]: e.target.value }))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addTag(key);
                     }
-                    className="ml-0.5 text-neutral-400 hover:text-red-500"
-                    aria-label={`Remove ${tag}`}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
+                  }}
+                  placeholder={placeholder}
+                  className="flex-1 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-900 outline-none dark:border-neutral-700 dark:bg-[#111113] dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => addTag(key)}
+                  className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-neutral-950"
+                >
+                  Add
+                </button>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={newTags[key]}
-                onChange={(e) => setNewTags((p) => ({ ...p, [key]: e.target.value }))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addTag(key);
-                  }
-                }}
-                placeholder={placeholder}
-                className="flex-1 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-900 outline-none dark:border-neutral-700 dark:bg-[#111113] dark:text-white"
-              />
-              <button
-                type="button"
-                onClick={() => addTag(key)}
-                className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-neutral-950"
-              >
-                Add
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

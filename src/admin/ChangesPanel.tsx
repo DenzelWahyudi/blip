@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ArrowUpDown, ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react';
-import type { ReferenceChangeItem, ReferenceChangeKind } from './referenceDiff';
+import type { ChangeKind, ChangeSummaryItem } from './referenceDiff';
 
 const KIND_STYLES: Record<
-  ReferenceChangeKind,
+  ChangeKind,
   {
     badgeLabel: string;
     badgeClass: string;
@@ -34,23 +34,21 @@ const KIND_STYLES: Record<
   },
 };
 
-interface ReferenceChangesPanelProps {
-  changes: ReferenceChangeItem[];
+interface ChangesPanelProps {
+  changes: ChangeSummaryItem[];
   compact?: boolean;
 }
 
 /**
- * Displays an itemized summary of edits made to an existing DesignReference before saving.
+ * Displays an itemized summary of edits made to an admin entity before saving.
  */
-export function ReferenceChangesPanel({
-  changes,
-  compact = false,
-}: ReferenceChangesPanelProps) {
+export function ChangesPanel({ changes, compact = false }: ChangesPanelProps) {
   const [expanded, setExpanded] = useState(!compact);
 
   if (changes.length === 0) return null;
 
   const countLabel = `${changes.length} ${changes.length === 1 ? 'change' : 'changes'}`;
+  const collapsedSummary = Array.from(new Set(changes.map((c) => c.label))).join(', ');
 
   return (
     <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 dark:border-amber-400/25 dark:bg-amber-500/10">
@@ -64,7 +62,7 @@ export function ReferenceChangesPanel({
           </span>
           {!expanded && (
             <span className="truncate text-xs text-neutral-600 dark:text-neutral-300">
-              {changes.map((c) => c.label).join(', ')}
+              {collapsedSummary}
             </span>
           )}
         </div>
