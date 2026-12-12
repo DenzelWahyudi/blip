@@ -78,7 +78,7 @@ export function SavedDrawer({
                 : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
             }`}
           >
-            Apps & Sites ({savedRefs.length})
+            Web & iOS ({savedRefs.length})
           </button>
           <button
             type="button"
