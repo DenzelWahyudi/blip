@@ -489,34 +489,36 @@ function ScreenGalleryGrid({
               />
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2 px-1">
-              <div className="min-w-0">
+            <div className="mt-3 flex flex-col gap-2 px-1">
+              <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenLightbox(index)}
-                  className="block max-w-full truncate text-left text-sm font-medium text-neutral-900 hover:underline dark:text-neutral-100"
+                  className="min-w-0 truncate text-left text-sm font-semibold tracking-[-0.01em] text-neutral-950 underline-offset-2 transition-colors hover:underline dark:text-white"
                 >
                   {screen.title}
                 </button>
-                <div className="mt-1 flex flex-wrap gap-1.5">
+                <span className="shrink-0 rounded-full border border-neutral-200/90 bg-white/70 px-2.5 py-0.5 text-[11px] leading-4 font-medium text-neutral-500 dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-neutral-400">
+                  {screen.platform}
+                </span>
+              </div>
+              {(screen.screenTypes.length > 0 || screen.flow) && (
+                <div className="flex flex-wrap items-center gap-1.5">
                   {screen.screenTypes.map((st) => (
                     <span
                       key={st}
-                      className="rounded-md bg-neutral-200/70 px-2 py-0.5 text-[11px] text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                      className="inline-flex items-center rounded-full border border-neutral-200/80 bg-neutral-100/90 px-2.5 py-0.5 text-[11px] leading-4 font-medium text-neutral-700 dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-neutral-300"
                     >
                       {st}
                     </span>
                   ))}
                   {screen.flow && (
-                    <span className="rounded-md border border-neutral-200 px-2 py-0.5 text-[11px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                    <span className="inline-flex items-center rounded-full border border-neutral-200/90 px-2.5 py-0.5 text-[11px] leading-4 font-medium text-neutral-500 dark:border-white/[0.1] dark:text-neutral-400">
                       {screen.flow}
                     </span>
                   )}
                 </div>
-              </div>
-              <span className="shrink-0 rounded-md border border-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                {screen.platform}
-              </span>
+              )}
             </div>
           </div>
         );
