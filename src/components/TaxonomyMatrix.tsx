@@ -31,18 +31,18 @@ export function TaxonomyMatrix({ taxonomy, filters, onToggleTag }: TaxonomyMatri
   const hasMore = columns.some((col) => col.items.length > DEFAULT_VISIBLE);
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 pt-8 pb-6 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+    <section className="mx-auto max-w-[1440px] px-4 pt-10 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4 lg:gap-x-12">
         {columns.map((column) => {
           const shown = expanded ? column.items : column.items.slice(0, DEFAULT_VISIBLE);
           const selected = filters[column.bucket];
 
           return (
-            <div key={column.bucket} className="space-y-2.5">
-              <h2 className="text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
+            <div key={column.bucket} className="space-y-3">
+              <h2 className="text-[13px] font-normal text-neutral-500 dark:text-[#8e8e93]">
                 {column.title}
               </h2>
-              <ul className="space-y-1">
+              <ul className="space-y-1.5">
                 {shown.map((item) => {
                   const isActive = selected.includes(item);
                   return (
@@ -50,10 +50,10 @@ export function TaxonomyMatrix({ taxonomy, filters, onToggleTag }: TaxonomyMatri
                       <button
                         type="button"
                         onClick={() => onToggleTag(column.bucket, item)}
-                        className={`block w-full truncate text-left text-base font-semibold tracking-tight transition-colors sm:text-lg ${
+                        className={`block w-full text-left text-lg leading-[1.25] font-bold tracking-[-0.02em] transition-colors sm:text-[22px] ${
                           isActive
-                            ? 'text-blue-600 dark:text-white underline decoration-2 underline-offset-4'
-                            : 'text-neutral-800 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white'
+                            ? 'text-blue-600 underline decoration-2 underline-offset-4 dark:text-white'
+                            : 'text-neutral-900 hover:text-neutral-500 dark:text-white dark:hover:text-neutral-400'
                         }`}
                       >
                         {item}
@@ -68,11 +68,11 @@ export function TaxonomyMatrix({ taxonomy, filters, onToggleTag }: TaxonomyMatri
       </div>
 
       {hasMore && (
-        <div className="mt-4">
+        <div className="mt-5">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-200"
           >
             {expanded ? (
               <>

@@ -44,11 +44,11 @@ export function FilterToolbar({
 
   return (
     <>
-      <div className="mx-auto max-w-[1440px] px-4 pt-3 pb-5 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200/80 pb-3 dark:border-neutral-800/80">
-          {/* Left: Platform Pill Switch + Sort Tabs */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <div className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 p-0.5 dark:border-neutral-800 dark:bg-[#1a1a1d]">
+      <div className="mx-auto max-w-[1440px] px-4 pt-2 pb-5 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Left: Platform Pill Switch + Vertical Divider + Sort Tabs */}
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <div className="inline-flex items-center rounded-full border border-neutral-200/90 bg-neutral-100/80 p-1 dark:border-white/[0.08] dark:bg-[#161618]">
               {PLATFORMS.map((platform) => {
                 const active = filters.platform === platform;
                 return (
@@ -58,10 +58,10 @@ export function FilterToolbar({
                     onClick={() =>
                       onUpdateFilters((prev) => ({ ...prev, platform }))
                     }
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-full px-3 py-1 text-[13px] leading-none font-semibold transition-colors ${
                       active
-                        ? 'bg-neutral-900 text-white shadow-xs dark:bg-neutral-700/90 dark:text-white'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
+                        ? 'bg-neutral-900 text-white dark:bg-[#2a2a2d] dark:text-white'
+                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-300'
                     }`}
                   >
                     {platform}
@@ -70,7 +70,12 @@ export function FilterToolbar({
               })}
             </div>
 
-            <div className="flex items-center gap-5">
+            <span
+              aria-hidden="true"
+              className="hidden h-4 w-px bg-neutral-300 sm:inline-block dark:bg-neutral-800"
+            />
+
+            <div className="flex items-center gap-5 sm:gap-6">
               {SORT_TABS.map((tab) => {
                 const active = filters.sortBy === tab.value;
                 return (
@@ -80,15 +85,15 @@ export function FilterToolbar({
                     onClick={() =>
                       onUpdateFilters((prev) => ({ ...prev, sortBy: tab.value }))
                     }
-                    className={`relative py-1.5 text-sm font-medium transition-colors ${
+                    className={`relative pt-1 pb-2 text-sm font-semibold transition-colors ${
                       active
                         ? 'text-neutral-950 dark:text-white'
-                        : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
+                        : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-500 dark:hover:text-neutral-200'
                     }`}
                   >
                     {tab.label}
                     {active && (
-                      <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-neutral-950 dark:bg-white" />
+                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-neutral-950 dark:bg-white" />
                     )}
                   </button>
                 );
@@ -96,9 +101,9 @@ export function FilterToolbar({
             </div>
           </div>
 
-          {/* Right: Count + Filter Drawer Trigger */}
+          {/* Right: Count + Reset + Filter Drawer Trigger */}
           <div className="flex items-center gap-3">
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="text-xs text-neutral-500 dark:text-neutral-500">
               {totalResults} {totalResults === 1 ? 'reference' : 'references'}
             </span>
 
@@ -106,7 +111,7 @@ export function FilterToolbar({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-200/70 dark:text-neutral-300 dark:hover:bg-white/10"
               >
                 <X className="h-3 w-3" />
                 Reset ({activeCount})
@@ -116,9 +121,9 @@ export function FilterToolbar({
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-[#1c1c1e] dark:text-neutral-100 dark:hover:bg-[#252529]"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-200/70 dark:text-white dark:hover:bg-white/10"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <SlidersHorizontal className="h-4 w-4" />
               <span>Filter</span>
               {activeCount > 0 && (
                 <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-neutral-900 px-1 text-[10px] font-bold text-white dark:bg-white dark:text-neutral-950">
