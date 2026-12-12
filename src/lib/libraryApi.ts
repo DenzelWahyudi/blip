@@ -2,12 +2,10 @@ import type {
   DesignReference,
   LibraryData,
   PlatformKind,
-  ScopeKind,
   ScreenItem,
 } from '../types/library';
 
 export interface ActiveFilters {
-  scope: 'All' | ScopeKind;
   platform: 'All' | PlatformKind;
   categories: string[];
   screenTypes: string[];
@@ -140,9 +138,6 @@ export function filterReferences(
   const q = filters.query.trim().toLowerCase();
 
   const filtered = references.filter((ref) => {
-    if (filters.scope !== 'All' && ref.kind !== filters.scope) {
-      return false;
-    }
     if (
       filters.platform !== 'All' &&
       !ref.platforms.includes(filters.platform) &&
@@ -215,7 +210,6 @@ export function countActiveTaxonomyFilters(filters: ActiveFilters): number {
 }
 
 export const DEFAULT_FILTERS: ActiveFilters = {
-  scope: 'All',
   platform: 'All',
   categories: [],
   screenTypes: [],

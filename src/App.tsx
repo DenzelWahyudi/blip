@@ -165,7 +165,7 @@ export default function App() {
   );
 
   const savedTotalCount = savedState.referenceIds.length + savedState.screenKeys.length;
-  const hasActiveFilters = countActiveTaxonomyFilters(filters) > 0 || Boolean(filters.query) || filters.scope !== 'All';
+  const hasActiveFilters = countActiveTaxonomyFilters(filters) > 0 || Boolean(filters.query);
 
   const handleOpenScreenFromExternal = useCallback(
     (ref: DesignReference, screen: ScreenItem) => {
@@ -182,11 +182,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#fafafa] text-neutral-900 dark:bg-[#111111] dark:text-neutral-100">
       <Navbar
-        scope={filters.scope}
-        onScopeChange={(scope) => {
-          setFilters((prev) => ({ ...prev, scope }));
-          if (route.view !== 'home') navigate('/');
-        }}
         onNavigateHome={() => {
           navigate('/');
         }}

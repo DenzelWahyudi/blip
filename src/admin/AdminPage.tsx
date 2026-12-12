@@ -29,7 +29,6 @@ import type {
   InteractiveSessionState,
   LibraryData,
   PlatformKind,
-  ScopeKind,
   ScreenItem,
   TaxonomyConfig,
   ViewportKind,
@@ -68,7 +67,6 @@ function createEmptyReference(): DesignReference {
     name: '',
     tagline: '',
     url: '',
-    kind: 'App',
     platforms: ['Web'],
     categories: [],
     iconUrl: '',
@@ -284,7 +282,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
         slug: nextSlug,
         tagline: prev.tagline || meta.tagline,
         url: prev.url || meta.canonicalUrl,
-        kind: prev.name ? prev.kind : meta.kind,
         platforms: nextPlatforms,
         categories: nextCategories,
         iconUrl: prev.iconUrl || meta.iconUrl || '',
@@ -722,7 +719,8 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                           {ref.name}
                         </p>
                         <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                          {ref.kind} · {ref.screens.length} screens
+                          {ref.platforms.join(', ') || 'Web'} · {ref.screens.length}{' '}
+                          {ref.screens.length === 1 ? 'screen' : 'screens'}
                         </p>
                       </div>
                     </button>
@@ -1001,23 +999,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                     />
                   </div>
 
-                  <div className="flex items-end gap-4">
-                    <div className="flex-1">
-                      <label className="mb-1 block text-xs font-medium text-neutral-500">
-                        Scope
-                      </label>
-                      <select
-                        value={draft.kind}
-                        onChange={(e) =>
-                          setDraft((p) => ({ ...p, kind: e.target.value as ScopeKind }))
-                        }
-                        className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-900 outline-none dark:border-neutral-700 dark:bg-[#111113] dark:text-white"
-                      >
-                        <option value="App">App</option>
-                        <option value="Site">Site</option>
-                      </select>
-                    </div>
-
+                  <div className="flex items-end">
                     <label className="mb-2 inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
                       <input
                         type="checkbox"

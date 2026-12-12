@@ -446,8 +446,11 @@ export function localAdminPlugin(): Plugin {
               }
             }
 
+            const sanitizedIncoming = { ...incoming } as DesignReference & { kind?: unknown };
+            delete sanitizedIncoming.kind;
+
             const baseCleanedRef: DesignReference = {
-              ...incoming,
+              ...sanitizedIncoming,
               id: incoming.id || `ref-${crypto.randomUUID().slice(0, 8)}`,
               slug: finalSlug,
               name: incoming.name.trim(),

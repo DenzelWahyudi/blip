@@ -1,5 +1,3 @@
-export type ScopeKind = 'App' | 'Site';
-
 export type PlatformKind = 'Web' | 'iOS';
 
 export type ViewportKind = 'desktop' | 'mobile' | 'fullpage';
@@ -33,7 +31,6 @@ export interface DesignReference {
   name: string;
   tagline: string;
   url: string;
-  kind: ScopeKind;
   platforms: PlatformKind[];
   categories: string[];
   iconUrl: string;
@@ -63,7 +60,6 @@ export interface CaptureMetadataSuggestion {
   name: string;
   tagline: string;
   canonicalUrl: string;
-  kind: ScopeKind;
   suggestedCategories: string[];
   iconUrl?: string;
 }

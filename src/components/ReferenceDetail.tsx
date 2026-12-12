@@ -140,40 +140,36 @@ export function ReferenceDetail({
         </div>
 
         {/* Metadata Row */}
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-          <div>
-            <span className="block text-xs text-neutral-500 dark:text-neutral-400">Type</span>
-            <span className="font-semibold text-neutral-900 dark:text-white">
-              {reference.kind}
-            </span>
+        {(reference.categories.length > 0 || reference.url) && (
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+            {reference.categories.length > 0 && (
+              <div>
+                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                  Categories
+                </span>
+                <span className="font-semibold text-neutral-900 dark:text-white">
+                  {reference.categories.join(', ')}
+                </span>
+              </div>
+            )}
+            {reference.url && (
+              <div>
+                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                  Website
+                </span>
+                <a
+                  href={reference.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-neutral-900 hover:underline dark:text-white"
+                >
+                  {reference.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            )}
           </div>
-          {reference.categories.length > 0 && (
-            <div>
-              <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                Categories
-              </span>
-              <span className="font-semibold text-neutral-900 dark:text-white">
-                {reference.categories.join(', ')}
-              </span>
-            </div>
-          )}
-          {reference.url && (
-            <div>
-              <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                Website
-              </span>
-              <a
-                href={reference.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-neutral-900 hover:underline dark:text-white"
-              >
-                {reference.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Platform Switcher + Save & Copy Controls */}
         <div className="flex flex-wrap items-center gap-3">

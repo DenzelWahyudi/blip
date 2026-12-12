@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
-import type { PlatformKind, ScopeKind, TaxonomyConfig } from '../types/library';
+import type { PlatformKind, TaxonomyConfig } from '../types/library';
 import { countActiveTaxonomyFilters } from '../lib/libraryApi';
 import type { ActiveFilters } from '../lib/libraryApi';
 
@@ -13,11 +13,6 @@ interface FilterToolbarProps {
 }
 
 const PLATFORMS: Array<'All' | PlatformKind> = ['All', 'Web', 'iOS'];
-const SCOPES: Array<{ label: string; value: 'All' | ScopeKind }> = [
-  { label: 'All', value: 'All' },
-  { label: 'Apps', value: 'App' },
-  { label: 'Sites', value: 'Site' },
-];
 const SORT_TABS: Array<{ label: string; value: ActiveFilters['sortBy'] }> = [
   { label: 'Latest', value: 'latest' },
   { label: 'Featured', value: 'featured' },
@@ -135,14 +130,8 @@ export function FilterToolbar({
         </div>
 
         {/* Active Filter Pills Strip */}
-        {(activeCount > 0 || filters.scope !== 'All') && (
+        {activeCount > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {filters.scope !== 'All' && (
-              <FilterChip
-                label={`Scope: ${filters.scope === 'App' ? 'Apps' : 'Sites'}`}
-                onRemove={() => onUpdateFilters((p) => ({ ...p, scope: 'All' }))}
-              />
-            )}
             {filters.platform !== 'All' && (
               <FilterChip
                 label={`Platform: ${filters.platform}`}
@@ -212,28 +201,6 @@ export function FilterToolbar({
             </div>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              <div>
-                <p className="mb-2.5 text-xs font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
-                  Scope
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {SCOPES.map((s) => (
-                    <button
-                      key={s.value}
-                      type="button"
-                      onClick={() => onUpdateFilters((p) => ({ ...p, scope: s.value }))}
-                      className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                        filters.scope === s.value
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                          : 'border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'
-                      }`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div>
                 <p className="mb-2.5 text-xs font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
                   Platform

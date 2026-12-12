@@ -141,9 +141,11 @@ export function ReferenceGrid({
                   </div>
                 </button>
 
-                <span className="shrink-0 rounded-md border border-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                  {ref.platforms[0] ?? ref.kind}
-                </span>
+                {ref.platforms[0] && (
+                  <span className="shrink-0 rounded-md border border-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                    {ref.platforms[0]}
+                  </span>
+                )}
               </div>
             </article>
           );

@@ -1,9 +1,6 @@
 import { Bookmark, Moon, Search, ShieldCheck, Sun } from 'lucide-react';
-import type { ScopeKind } from '../types/library';
 
 interface NavbarProps {
-  scope: 'All' | ScopeKind;
-  onScopeChange: (scope: 'All' | ScopeKind) => void;
   onNavigateHome: () => void;
   onOpenSearch: () => void;
   onOpenSaved: () => void;
@@ -16,8 +13,6 @@ interface NavbarProps {
 }
 
 export function Navbar({
-  scope,
-  onScopeChange,
   onNavigateHome,
   onOpenSearch,
   onOpenSaved,
@@ -28,17 +23,11 @@ export function Navbar({
   onNavigateAdmin,
   isAdminRoute = false,
 }: NavbarProps) {
-  const scopeTabs: Array<{ label: string; value: 'All' | ScopeKind }> = [
-    { label: 'All', value: 'All' },
-    { label: 'Apps', value: 'App' },
-    { label: 'Sites', value: 'Site' },
-  ];
-
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-[#fafafa]/90 backdrop-blur-md dark:border-neutral-800/80 dark:bg-[#111111]/90">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand & Scope Tabs */}
-        <div className="flex items-center gap-6">
+        {/* Left: Brand */}
+        <div className="flex items-center">
           <button
             type="button"
             onClick={onNavigateHome}
@@ -62,28 +51,6 @@ export function Navbar({
               blip
             </span>
           </button>
-
-          {!isAdminRoute && (
-            <nav className="hidden items-center gap-1 sm:flex" aria-label="Library scope">
-              {scopeTabs.map((tab) => {
-                const active = scope === tab.value;
-                return (
-                  <button
-                    key={tab.value}
-                    type="button"
-                    onClick={() => onScopeChange(tab.value)}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-                      active
-                        ? 'text-neutral-950 dark:text-white'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
         </div>
 
         {/* Center: Pill Search Trigger */}

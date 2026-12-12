@@ -10,7 +10,6 @@ import type {
   InteractiveSessionState,
   PlatformKind,
   QuickCaptureResponse,
-  ScopeKind,
   ViewportKind,
 } from '../src/types/library.ts';
 
@@ -85,7 +84,6 @@ function cleanBrandName(rawTitle: string, siteName: string, parsedUrl: URL): str
 }
 
 function inferHeuristics(urlStr: string, dom: DomSnapshot): {
-  kind: ScopeKind;
   categories: string[];
   screenTypes: string[];
   uiElements: string[];
@@ -94,12 +92,6 @@ function inferHeuristics(urlStr: string, dom: DomSnapshot): {
   const parsed = new URL(urlStr);
   const fullText = `${parsed.hostname} ${parsed.pathname} ${dom.title} ${dom.description} ${dom.h1} ${dom.bodySample}`.toLowerCase();
   const pathText = `${parsed.hostname} ${parsed.pathname}`.toLowerCase();
-
-  const isAppShell =
-    /\b(app|admin|dashboard|console|studio|workspace)\b/.test(pathText) ||
-    dom.signals.hasSidebar ||
-    dom.signals.hasPasswordInput;
-  const kind: ScopeKind = isAppShell ? 'App' : 'Site';
 
   const categories = new Set<string>();
   if (/\b(bank|pay|fintech|wallet|currency|invoice|card|trading|crypto|finance)\b/.test(fullText)) {
@@ -170,7 +162,6 @@ function inferHeuristics(urlStr: string, dom: DomSnapshot): {
   else if (screenTypes.has('Filter & Sort') || dom.signals.hasSearchInput) flow = 'Searching & Finding';
 
   return {
-    kind,
     categories: Array.from(categories).slice(0, 3),
     screenTypes: Array.from(screenTypes).slice(0, 3),
     uiElements: Array.from(uiElements).slice(0, 5),
@@ -418,7 +409,6 @@ export class CaptureManager {
       name,
       tagline,
       canonicalUrl: dom.canonicalUrl || pageUrl,
-      kind: heuristics.kind,
       suggestedCategories: heuristics.categories,
       iconUrl,
     };
