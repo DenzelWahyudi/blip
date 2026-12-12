@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   Check,
   Eye,
-  Globe,
   Layers,
   Monitor,
   Route,
@@ -36,8 +35,7 @@ const BUCKET_ICONS: Record<TaxonomyBucket, LucideIcon> = {
   flows: Route,
 };
 
-const PLATFORMS: Array<{ value: 'All' | PlatformKind; label: string; icon: LucideIcon }> = [
-  { value: 'All', label: 'All', icon: Globe },
+const PLATFORMS: Array<{ value: PlatformKind; label: string; icon: LucideIcon }> = [
   { value: 'Web', label: 'Web', icon: Monitor },
   { value: 'iOS', label: 'iOS', icon: Smartphone },
 ];
@@ -97,23 +95,28 @@ export function FilterToolbar({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {/* Left: Platform Pill Switch + Vertical Divider + Inline Filter Tag Dropdowns */}
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
-            <div className="inline-flex items-center rounded-full border border-neutral-200/90 bg-neutral-100/80 p-1 dark:border-white/[0.08] dark:bg-[#1a1a1c]">
+            <div
+              role="group"
+              aria-label="Platform"
+              className="inline-flex h-9 items-center rounded-full bg-neutral-200/80 p-1 dark:bg-[#262626]"
+            >
               {PLATFORMS.map(({ value, label }) => {
                 const active = filters.platform === value;
                 return (
                   <button
                     key={value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() =>
                       onUpdateFilters((prev) => ({ ...prev, platform: value }))
                     }
-                    className={`rounded-full px-3 py-1 text-[13px] leading-none font-medium transition-colors ${
+                    className={`inline-flex h-7 items-center justify-center rounded-full px-3 text-[13px] transition-colors ${
                       active
-                        ? 'bg-neutral-900 text-white dark:bg-[#2c2c30] dark:text-white'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
+                        ? 'bg-white font-semibold text-neutral-950 shadow-xs dark:bg-[#111111] dark:text-white dark:shadow-none'
+                        : 'font-medium text-neutral-500 hover:text-neutral-900 dark:text-[#878787] dark:hover:text-neutral-200'
                     }`}
                   >
-                    {label}
+                    <span className="text-trim-cap leading-none">{label}</span>
                   </button>
                 );
               })}
@@ -191,7 +194,7 @@ export function FilterToolbar({
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filter</span>
+              <span className="text-trim-cap leading-none">Filter</span>
               {activeCount > 0 && (
                 <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-neutral-900 px-1 text-[11px] font-bold leading-none text-white dark:bg-white dark:text-neutral-950">
                   {activeCount}

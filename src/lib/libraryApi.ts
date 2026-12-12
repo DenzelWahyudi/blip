@@ -43,7 +43,7 @@ export const TAXONOMY_BUCKETS: TaxonomyBucketMeta[] = [
 ];
 
 export interface ActiveFilters {
-  platform: 'All' | PlatformKind;
+  platform: PlatformKind;
   categories: string[];
   screenTypes: string[];
   uiElements: string[];
@@ -169,7 +169,7 @@ export function screenMatchesFilters(
   screen: ScreenItem,
   filters: ActiveFilters,
 ): boolean {
-  if (filters.platform !== 'All' && screen.platform !== filters.platform) {
+  if (screen.platform !== filters.platform) {
     return false;
   }
   if (
@@ -206,7 +206,7 @@ export function filterReferences(
   const q = filters.query.trim().toLowerCase();
 
   const filtered = references.filter((ref) => {
-    if (filters.platform !== 'All' && ref.platform !== filters.platform) {
+    if (ref.platform !== filters.platform) {
       return false;
     }
     if (
@@ -268,13 +268,12 @@ export function countActiveTaxonomyFilters(filters: ActiveFilters): number {
     filters.categories.length +
     filters.screenTypes.length +
     filters.uiElements.length +
-    filters.flows.length +
-    (filters.platform !== 'All' ? 1 : 0)
+    filters.flows.length
   );
 }
 
 export const DEFAULT_FILTERS: ActiveFilters = {
-  platform: 'All',
+  platform: 'Web',
   categories: [],
   screenTypes: [],
   uiElements: [],

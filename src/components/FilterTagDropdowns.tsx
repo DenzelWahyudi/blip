@@ -64,15 +64,15 @@ export function FilterTagDropdowns({
               onClick={() => setOpenBucket((prev) => (prev === bucket ? null : bucket))}
               aria-expanded={isOpen}
               aria-haspopup="listbox"
-              className={`inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+              className={`inline-flex h-9 items-center gap-2 rounded-full pl-3.5 text-[13px] font-medium transition-colors ${
                 hasSelection
-                  ? 'border-[1.5px] border-neutral-900 bg-neutral-900/[0.04] text-neutral-950 dark:border-white dark:bg-white/[0.06] dark:text-white'
+                  ? 'border-[1.5px] border-neutral-900 bg-neutral-900/[0.04] pr-2.5 text-neutral-950 dark:border-white dark:bg-white/[0.06] dark:text-white'
                   : isOpen
-                    ? 'border border-neutral-400 bg-neutral-100 text-neutral-950 dark:border-white/30 dark:bg-white/[0.08] dark:text-white'
-                    : 'border border-neutral-300 bg-transparent text-neutral-800 hover:border-neutral-400 hover:bg-neutral-100 dark:border-white/[0.14] dark:text-neutral-200 dark:hover:border-white/30 dark:hover:bg-white/[0.05]'
+                    ? 'border border-neutral-400 bg-neutral-100 pr-3 text-neutral-950 dark:border-white/30 dark:bg-white/[0.08] dark:text-white'
+                    : 'border border-neutral-300 bg-transparent pr-3 text-neutral-800 hover:border-neutral-400 hover:bg-neutral-100 dark:border-white/[0.14] dark:text-neutral-200 dark:hover:border-white/30 dark:hover:bg-white/[0.05]'
               }`}
             >
-              <span>{label}</span>
+              <span className="text-trim-cap leading-none">{label}</span>
               {hasSelection ? (
                 <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-neutral-900 px-1 text-[11px] font-bold leading-none text-white dark:bg-white dark:text-neutral-950">
                   {selected.length}

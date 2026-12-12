@@ -10,6 +10,14 @@
   --color-border-dark: #2a2a2e;
 }
 
+@utility text-trim-cap {
+  text-box: trim-both cap alphabetic;
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    transform: translateY(-0.06em);
+  }
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
