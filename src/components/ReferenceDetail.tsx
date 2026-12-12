@@ -8,7 +8,7 @@ import {
   Link2,
   Sparkles,
 } from 'lucide-react';
-import type { DesignReference, PlatformKind, ScreenItem } from '../types/library';
+import type { DesignReference, ScreenItem } from '../types/library';
 import { assetUrl, makeScreenKey } from '../lib/libraryApi';
 
 interface ReferenceDetailProps {
@@ -32,18 +32,11 @@ export function ReferenceDetail({
   onToggleSaveScreen,
   onOpenLightbox,
 }: ReferenceDetailProps) {
-  const [selectedPlatform, setSelectedPlatform] = useState<'All' | PlatformKind>('All');
   const [activeTab, setActiveTab] = useState<DetailTab>('screens');
   const [selectedScreenType, setSelectedScreenType] = useState<string>('All');
   const [selectedUiElement, setSelectedUiElement] = useState<string>('All');
   const [highlightsOnly, setHighlightsOnly] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-
-  const availablePlatforms = useMemo(() => {
-    const set = new Set<PlatformKind>(reference.platforms);
-    for (const s of reference.screens) set.add(s.platform);
-    return Array.from(set);
-  }, [reference]);
 
   const availableScreenTypes = useMemo(() => {
     const set = new Set<string>();
@@ -65,7 +58,6 @@ export function ReferenceDetail({
 
   const filteredScreens = useMemo(() => {
     return reference.screens.filter((screen) => {
-      if (selectedPlatform !== 'All' && screen.platform !== selectedPlatform) return false;
       if (highlightsOnly && !screen.highlighted) return false;
       if (selectedScreenType !== 'All' && !screen.screenTypes.includes(selectedScreenType)) {
         return false;
@@ -79,7 +71,7 @@ export function ReferenceDetail({
       }
       return true;
     });
-  }, [reference.screens, selectedPlatform, highlightsOnly, selectedScreenType, activeTab, selectedUiElement]);
+  }, [reference.screens, highlightsOnly, selectedScreenType, activeTab, selectedUiElement]);
 
   const screensByFlowTag = useMemo(() => {
     const grouped = new Map<string, ScreenItem[]>();
@@ -140,67 +132,45 @@ export function ReferenceDetail({
         </div>
 
         {/* Metadata Row */}
-        {(reference.categories.length > 0 || reference.url) && (
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-            {reference.categories.length > 0 && (
-              <div>
-                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                  Categories
-                </span>
-                <span className="font-semibold text-neutral-900 dark:text-white">
-                  {reference.categories.join(', ')}
-                </span>
-              </div>
-            )}
-            {reference.url && (
-              <div>
-                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                  Website
-                </span>
-                <a
-                  href={reference.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-neutral-900 hover:underline dark:text-white"
-                >
-                  {reference.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            )}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+          <div>
+            <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+              Platform
+            </span>
+            <span className="font-semibold text-neutral-900 dark:text-white">
+              {reference.platform}
+            </span>
           </div>
-        )}
-
-        {/* Platform Switcher + Save & Copy Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-800 dark:bg-[#1a1a1d]">
-            <button
-              type="button"
-              onClick={() => setSelectedPlatform('All')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                selectedPlatform === 'All'
-                  ? 'bg-neutral-900 text-white dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-              }`}
-            >
-              All
-            </button>
-            {availablePlatforms.map((platform) => (
-              <button
-                key={platform}
-                type="button"
-                onClick={() => setSelectedPlatform(platform)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  selectedPlatform === platform
-                    ? 'bg-neutral-900 text-white dark:bg-neutral-700 dark:text-white'
-                    : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-                }`}
+          {reference.categories.length > 0 && (
+            <div>
+              <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                Categories
+              </span>
+              <span className="font-semibold text-neutral-900 dark:text-white">
+                {reference.categories.join(', ')}
+              </span>
+            </div>
+          )}
+          {reference.url && (
+            <div>
+              <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                Website
+              </span>
+              <a
+                href={reference.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-neutral-900 hover:underline dark:text-white"
               >
-                {platform}
-              </button>
-            ))}
-          </div>
+                {reference.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          )}
+        </div>
 
+        {/* Save & Copy Controls */}
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => onToggleSaveReference(reference.id)}

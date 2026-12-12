@@ -446,8 +446,18 @@ export function localAdminPlugin(): Plugin {
               }
             }
 
-            const sanitizedIncoming = { ...incoming } as DesignReference & { kind?: unknown };
+            const sanitizedIncoming = { ...incoming } as DesignReference & {
+              kind?: unknown;
+              platforms?: unknown;
+            };
+            const legacyPlatform = Array.isArray(sanitizedIncoming.platforms)
+              ? sanitizedIncoming.platforms[0]
+              : undefined;
             delete sanitizedIncoming.kind;
+            delete sanitizedIncoming.platforms;
+
+            const resolvedPlatform: PlatformKind =
+              (sanitizedIncoming.platform ?? legacyPlatform) === 'iOS' ? 'iOS' : 'Web';
 
             const baseCleanedRef: DesignReference = {
               ...sanitizedIncoming,
@@ -456,12 +466,12 @@ export function localAdminPlugin(): Plugin {
               name: incoming.name.trim(),
               tagline: incoming.tagline.trim(),
               url: incoming.url.trim(),
-              platforms:
-                incoming.platforms.length > 0
-                  ? incoming.platforms
-                  : ['Web'],
+              platform: resolvedPlatform,
               categories: incoming.categories.filter(Boolean),
-              screens: incoming.screens,
+              screens: incoming.screens.map((s) => ({
+                ...s,
+                platform: resolvedPlatform,
+              })),
               flowGroups: incoming.flowGroups ?? [],
               createdAt: incoming.createdAt || now,
               updatedAt: now,

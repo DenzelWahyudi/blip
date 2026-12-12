@@ -67,7 +67,7 @@ function createEmptyReference(): DesignReference {
     name: '',
     tagline: '',
     url: '',
-    platforms: ['Web'],
+    platform: 'Web',
     categories: [],
     iconUrl: '',
     featuredScreenId: undefined,
@@ -266,13 +266,11 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     setDraft((prev) => {
       const nextSlug =
         prev.slug || slugifyText(meta.name || meta.canonicalUrl) || capturedSlug;
-      const nextScreens = [...prev.screens, ...converted];
-      const nextPlatforms = Array.from(
-        new Set<PlatformKind>([
-          ...prev.platforms,
-          ...converted.map((s) => s.platform),
-        ]),
-      );
+      const alignedScreens = converted.map((s) => ({
+        ...s,
+        platform: prev.platform,
+      }));
+      const nextScreens = [...prev.screens, ...alignedScreens];
       const nextCategories =
         prev.categories.length > 0 ? prev.categories : meta.suggestedCategories;
 
@@ -282,7 +280,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
         slug: nextSlug,
         tagline: prev.tagline || meta.tagline,
         url: prev.url || meta.canonicalUrl,
-        platforms: nextPlatforms,
         categories: nextCategories,
         iconUrl: prev.iconUrl || meta.iconUrl || '',
         featuredScreenId: prev.featuredScreenId || nextScreens[0]?.id,
@@ -428,7 +425,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
           id: `scr-${crypto.randomUUID().slice(0, 8)}`,
           title: cleanTitle || 'Uploaded Screen',
           imageUrl,
-          platform: draft.platforms[0] ?? 'Web',
+          platform: draft.platform,
           screenTypes: [],
           uiElements: [],
           highlighted: false,
@@ -718,7 +715,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                           {ref.name}
                         </p>
                         <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                          {ref.platforms.join(', ') || 'Web'} · {ref.screens.length}{' '}
+                          {ref.platform} · {ref.screens.length}{' '}
                           {ref.screens.length === 1 ? 'screen' : 'screens'}
                         </p>
                       </div>
@@ -1011,7 +1008,7 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                     </label>
                   </div>
 
-                  {/* Icon & Platforms */}
+                  {/* Icon & Platform */}
                   <div>
                     <label className="mb-1.5 block text-xs font-medium text-neutral-500">
                       App Icon / Logo
@@ -1043,27 +1040,32 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
 
                   <div>
                     <label className="mb-1.5 block text-xs font-medium text-neutral-500">
-                      Platforms
+                      Platform
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div
+                      role="radiogroup"
+                      aria-label="Platform"
+                      className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-700 dark:bg-[#111113]"
+                    >
                       {PLATFORMS.map((plat) => {
-                        const active = draft.platforms.includes(plat);
+                        const active = draft.platform === plat;
                         return (
                           <button
                             key={plat}
                             type="button"
+                            role="radio"
+                            aria-checked={active}
                             onClick={() =>
                               setDraft((p) => ({
                                 ...p,
-                                platforms: active
-                                  ? p.platforms.filter((x) => x !== plat)
-                                  : [...p.platforms, plat],
+                                platform: plat,
+                                screens: p.screens.map((s) => ({ ...s, platform: plat })),
                               }))
                             }
-                            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                            className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                               active
                                 ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                                : 'border border-neutral-200 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300'
+                                : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white'
                             }`}
                           >
                             {plat}
@@ -1276,7 +1278,7 @@ function ScreenEditorRow({
       </div>
 
       <div className="flex-1 space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <label className="mb-1 block text-[11px] font-medium text-neutral-500">
               Screen Title
@@ -1287,24 +1289,6 @@ function ScreenEditorRow({
               onChange={(e) => onChange({ ...screen, title: e.target.value })}
               className="w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-900 outline-none dark:border-neutral-700 dark:bg-[#1a1a1d] dark:text-white"
             />
-          </div>
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-neutral-500">
-              Platform
-            </label>
-            <select
-              value={screen.platform}
-              onChange={(e) =>
-                onChange({ ...screen, platform: e.target.value as PlatformKind })
-              }
-              className="w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-900 outline-none dark:border-neutral-700 dark:bg-[#1a1a1d] dark:text-white"
-            >
-              {PLATFORMS.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
           </div>
           <div className="flex items-end">
             <button

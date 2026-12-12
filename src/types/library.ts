@@ -31,7 +31,7 @@ export interface DesignReference {
   name: string;
   tagline: string;
   url: string;
-  platforms: PlatformKind[];
+  platform: PlatformKind;
   categories: string[];
   iconUrl: string;
   featuredScreenId?: string;

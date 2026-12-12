@@ -48,9 +48,7 @@
       "name": "Shopify",
       "tagline": "Start and grow your e-commerce business",
       "url": "https://www.shopify.com",
-      "platforms": [
-        "Web"
-      ],
+      "platform": "Web",
       "categories": [
         "Business",
         "Shopping"
@@ -163,9 +161,7 @@
       "name": "Attio",
       "tagline": "Relationships and workflows",
       "url": "https://attio.com",
-      "platforms": [
-        "Web"
-      ],
+      "platform": "Web",
       "categories": [
         "Business",
         "Productivity",
@@ -254,37 +250,16 @@
       "name": "Revolut",
       "tagline": "Send, spend, and save",
       "url": "https://www.revolut.com",
-      "platforms": [
-        "Web",
-        "iOS"
-      ],
+      "platform": "iOS",
       "categories": [
         "Finance"
       ],
       "iconUrl": "/library/sample-revolut/icon.svg",
-      "featuredScreenId": "scr-revolut-1",
+      "featuredScreenId": "scr-revolut-2",
       "featured": true,
       "createdAt": "2026-12-08T14:00:00.000Z",
       "updatedAt": "2026-12-10T18:00:00.000Z",
       "screens": [
-        {
-          "id": "scr-revolut-1",
-          "title": "Change the Way You Money",
-          "imageUrl": "/library/sample-revolut/screens/landing.svg",
-          "platform": "Web",
-          "screenTypes": [
-            "Home"
-          ],
-          "uiElements": [
-            "Navigation Menu",
-            "Card"
-          ],
-          "flow": "Searching & Finding",
-          "highlighted": true,
-          "viewport": "desktop",
-          "sourceUrl": "https://www.revolut.com",
-          "createdAt": "2026-12-08T14:01:00.000Z"
-        },
         {
           "id": "scr-revolut-2",
           "title": "Multi-Currency Accounts",
@@ -341,9 +316,7 @@
       "name": "Wise",
       "tagline": "Save when you send worldwide",
       "url": "https://wise.com",
-      "platforms": [
-        "Web"
-      ],
+      "platform": "Web",
       "categories": [
         "Finance",
         "Business"
@@ -402,10 +375,7 @@
       "name": "Duolingo",
       "tagline": "Gamified language learning for everyone",
       "url": "https://www.duolingo.com",
-      "platforms": [
-        "iOS",
-        "Web"
-      ],
+      "platform": "iOS",
       "categories": [
         "Education",
         "Health & Fitness"
