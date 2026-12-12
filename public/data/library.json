@@ -1,45 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T09:50:43.264Z",
+  "updatedAt": "2026-12-12T11:06:42.734Z",
   "taxonomy": {
-    "categories": [
-      "Business",
-      "Finance",
-      "Education",
-      "Shopping",
-      "Health & Fitness",
-      "Developer Tools",
-      "Productivity",
-      "AI"
-    ],
-    "screenTypes": [
-      "Dashboard",
-      "Filter & Sort",
-      "Home",
-      "Login",
-      "Charts",
-      "Pricing",
-      "Onboarding",
-      "Settings"
-    ],
-    "uiElements": [
-      "Progress Indicator",
-      "Card",
-      "Navigation Menu",
-      "Dialog",
-      "Side Navigation",
-      "Table",
-      "Command Palette",
-      "Tabs"
-    ],
-    "flows": [
-      "Searching & Finding",
-      "Setting Up",
-      "Reporting",
-      "Chatting & Sending",
-      "Messages",
-      "Logging In"
-    ]
+    "categories": [],
+    "screenTypes": [],
+    "uiElements": [],
+    "flows": []
   },
   "references": []
 }
