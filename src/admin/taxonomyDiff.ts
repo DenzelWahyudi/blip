@@ -1,7 +1,7 @@
 import type { TaxonomyConfig } from '../types/library';
 import { diffTagSets, type ChangeSummaryItem } from './referenceDiff';
 
-export interface TaxonomyBucketDiff {
+interface TaxonomyBucketDiff {
   added: string[];
   removed: string[];
   reordered: boolean;

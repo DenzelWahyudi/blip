@@ -3,11 +3,6 @@
 
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --color-canvas-dark: #111111;
-  --color-surface-dark: #18181a;
-  --color-card-dark: #1c1c1e;
-  --color-elevated-dark: #232326;
-  --color-border-dark: #2a2a2e;
 }
 
 @utility text-trim-cap {

@@ -8,7 +8,7 @@ import type {
 
 export type TaxonomyBucket = 'categories' | 'screenTypes' | 'uiElements' | 'flows';
 
-export interface TaxonomyBucketMeta {
+interface TaxonomyBucketMeta {
   bucket: TaxonomyBucket;
   label: string;
   modalTitle: string;
@@ -69,22 +69,14 @@ export function assetUrl(urlPath: string): string {
   return `${cleanBase}${cleanPath}`;
 }
 
-export function normalizePlatform(value: unknown): PlatformKind {
+function normalizePlatform(value: unknown): PlatformKind {
   return value === 'iOS' ? 'iOS' : 'Web';
 }
 
-type RawDesignReference = Omit<DesignReference, 'platform'> & {
-  platform?: unknown;
-  platforms?: unknown;
-};
-
-function normalizeReference(raw: RawDesignReference): DesignReference {
-  const legacyFirst = Array.isArray(raw.platforms) ? raw.platforms[0] : undefined;
-  const platform = normalizePlatform(raw.platform ?? legacyFirst);
-  const { platforms: _legacyPlatforms, ...rest } = raw;
-  void _legacyPlatforms;
+function normalizeReference(raw: DesignReference): DesignReference {
+  const platform = normalizePlatform(raw.platform);
   return {
-    ...rest,
+    ...raw,
     platform,
     screens: Array.isArray(raw.screens)
       ? raw.screens.map((s) => ({ ...s, platform }))
@@ -98,9 +90,7 @@ export async function fetchLibraryData(bustCache = false): Promise<LibraryData> 
   if (!res.ok) {
     throw new Error(`Failed to load library data (${res.status})`);
   }
-  const data = (await res.json()) as Omit<LibraryData, 'references'> & {
-    references: RawDesignReference[];
-  };
+  const data = (await res.json()) as LibraryData;
   return {
     ...data,
     references: Array.isArray(data.references)
@@ -164,7 +154,7 @@ export function getFeaturedScreen(ref: DesignReference): ScreenItem | undefined 
   return ref.screens.find((s) => s.highlighted) ?? ref.screens[0];
 }
 
-export function screenMatchesFilters(
+function screenMatchesFilters(
   ref: DesignReference,
   screen: ScreenItem,
   filters: ActiveFilters,

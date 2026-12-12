@@ -324,7 +324,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     try {
       const result = await quickCaptureUrl({
         url: target,
-        slug: draft.slug || slugifyText(draft.name || target),
         includeMobile: includeMobileCapture,
         fullPage: fullPageCapture,
       });
@@ -351,7 +350,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     try {
       const state = await startInteractiveSession({
         url: target,
-        slug: draft.slug || slugifyText(draft.name || target),
         persistentProfile,
       });
       setInteractiveSession(state);
@@ -374,7 +372,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     setStatusBanner(null);
     try {
       const snapped = await snapInteractiveSession({
-        slug: draft.slug || slugifyText(draft.name || captureUrlInput || 'site'),
         viewport,
         title: customSnapTitle,
       });

@@ -159,7 +159,7 @@ export function localAdminPlugin(): Plugin {
 
   const resolveLibraryAsset = (
     publicAssetUrl: string,
-  ): { absPath: string; slug: string; isScreen: boolean; filename: string } | null => {
+  ): { absPath: string; slug: string; filename: string } | null => {
     if (!publicAssetUrl.startsWith('/library/')) return null;
     const rel = publicAssetUrl.replace(/^\/+/, '');
     const parts = rel.split('/');
@@ -169,10 +169,9 @@ export function localAdminPlugin(): Plugin {
     const absPath = path.resolve(rootDir, 'public', rel);
     if (!absPath.startsWith(base + path.sep)) return null;
     const slug = parts[1] ?? '';
-    const isScreen = parts[2] === 'screens' && parts.length >= 4;
     const filename = parts[parts.length - 1] ?? '';
     if (!slug || !filename) return null;
-    return { absPath, slug, isScreen, filename };
+    return { absPath, slug, filename };
   };
 
   const pruneEmptySlugDirs = (slug: string): void => {
@@ -534,21 +533,10 @@ export function localAdminPlugin(): Plugin {
               counter += 1;
             }
 
-            const sanitizedIncoming = { ...incoming } as DesignReference & {
-              kind?: unknown;
-              platforms?: unknown;
-            };
-            const legacyPlatform = Array.isArray(sanitizedIncoming.platforms)
-              ? sanitizedIncoming.platforms[0]
-              : undefined;
-            delete sanitizedIncoming.kind;
-            delete sanitizedIncoming.platforms;
-
-            const resolvedPlatform: PlatformKind =
-              (sanitizedIncoming.platform ?? legacyPlatform) === 'iOS' ? 'iOS' : 'Web';
+            const resolvedPlatform: PlatformKind = incoming.platform === 'iOS' ? 'iOS' : 'Web';
 
             const baseCleanedRef: DesignReference = {
-              ...sanitizedIncoming,
+              ...incoming,
               id: incoming.id || `ref-${crypto.randomUUID().slice(0, 8)}`,
               slug: finalSlug,
               name: incoming.name.trim(),
@@ -613,7 +601,6 @@ export function localAdminPlugin(): Plugin {
           if (pathname === '/api/admin/capture/quick' && method === 'POST') {
             const body = await readJsonBody<{
               url: string;
-              slug?: string;
               includeMobile?: boolean;
               fullPage?: boolean;
             }>(req);
@@ -631,7 +618,6 @@ export function localAdminPlugin(): Plugin {
           if (pathname === '/api/admin/capture/session/start' && method === 'POST') {
             const body = await readJsonBody<{
               url: string;
-              slug?: string;
               persistentProfile?: boolean;
             }>(req);
             const status = await captureManager.startInteractiveSession(body);
@@ -641,9 +627,7 @@ export function localAdminPlugin(): Plugin {
 
           if (pathname === '/api/admin/capture/session/snap' && method === 'POST') {
             const body = await readJsonBody<{
-              slug?: string;
               viewport?: 'desktop' | 'mobile' | 'fullpage';
-              platform?: PlatformKind;
               title?: string;
             }>(req);
             const snapped = await captureManager.snapInteractiveScreen(body);

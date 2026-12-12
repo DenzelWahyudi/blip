@@ -83,9 +83,6 @@ export interface QuickCaptureResponse {
 
 export interface InteractiveSessionState {
   active: boolean;
-  sessionId?: string;
   currentUrl?: string;
   currentTitle?: string;
-  persistentProfile?: boolean;
-  slug?: string;
 }

@@ -4,7 +4,6 @@ import type {
   DesignReference,
   InteractiveSessionState,
   LibraryData,
-  PlatformKind,
   QuickCaptureResponse,
   TaxonomyConfig,
   ViewportKind,
@@ -74,7 +73,6 @@ export function deleteAdminReference(id: string) {
 
 export function quickCaptureUrl(payload: {
   url: string;
-  slug?: string;
   includeMobile?: boolean;
   fullPage?: boolean;
 }) {
@@ -90,7 +88,6 @@ export function getInteractiveSession() {
 
 export function startInteractiveSession(payload: {
   url: string;
-  slug?: string;
   persistentProfile?: boolean;
 }) {
   return apiJson<InteractiveSessionState>('/api/admin/capture/session/start', {
@@ -100,9 +97,7 @@ export function startInteractiveSession(payload: {
 }
 
 export function snapInteractiveSession(payload: {
-  slug?: string;
   viewport?: ViewportKind;
-  platform?: PlatformKind;
   title?: string;
 }) {
   return apiJson<{

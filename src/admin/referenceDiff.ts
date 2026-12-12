@@ -9,13 +9,6 @@ export interface ChangeSummaryItem {
   detail: string;
 }
 
-export type ReferenceChangeKind = ChangeKind;
-export type ReferenceChangeSection = 'Metadata' | 'Screens' | 'Flow Sequences';
-
-export interface ReferenceChangeItem extends ChangeSummaryItem {
-  section: ReferenceChangeSection;
-}
-
 function truncateText(value: string, maxLength = 56): string {
   if (value.length <= maxLength) return value;
   return `${value.slice(0, maxLength - 1)}…`;
@@ -59,8 +52,8 @@ function diffReferenceMetadata(
   original: DesignReference,
   draft: DesignReference,
   combinedScreens: ScreenItem[],
-): ReferenceChangeItem[] {
-  const changes: ReferenceChangeItem[] = [];
+): ChangeSummaryItem[] {
+  const changes: ChangeSummaryItem[] = [];
 
   const textFields: Array<{
     key: 'name' | 'slug' | 'tagline' | 'url';
@@ -78,7 +71,6 @@ function diffReferenceMetadata(
     if (prev !== next) {
       changes.push({
         id: `meta-${field.key}`,
-        section: 'Metadata',
         kind: 'modified',
         label: field.label,
         detail: formatTextTransition(prev, next),
@@ -89,7 +81,6 @@ function diffReferenceMetadata(
   if (Boolean(original.featured) !== Boolean(draft.featured)) {
     changes.push({
       id: 'meta-featured',
-      section: 'Metadata',
       kind: 'modified',
       label: 'Featured',
       detail: `${original.featured ? 'Yes' : 'No'} → ${draft.featured ? 'Yes' : 'No'}`,
@@ -99,7 +90,6 @@ function diffReferenceMetadata(
   if (original.platform !== draft.platform) {
     changes.push({
       id: 'meta-platform',
-      section: 'Metadata',
       kind: 'modified',
       label: 'Platform',
       detail: `${original.platform} → ${draft.platform}`,
@@ -107,7 +97,7 @@ function diffReferenceMetadata(
   }
 
   if (original.iconUrl !== draft.iconUrl) {
-    const kind: ReferenceChangeKind = !original.iconUrl
+    const kind: ChangeKind = !original.iconUrl
       ? 'added'
       : !draft.iconUrl
         ? 'removed'
@@ -120,7 +110,6 @@ function diffReferenceMetadata(
           : 'Replaced app icon';
     changes.push({
       id: 'meta-icon',
-      section: 'Metadata',
       kind,
       label: 'App Icon',
       detail,
@@ -131,7 +120,6 @@ function diffReferenceMetadata(
   if (categoryDiff.added.length > 0 || categoryDiff.removed.length > 0) {
     changes.push({
       id: 'meta-categories',
-      section: 'Metadata',
       kind: 'modified',
       label: 'Categories',
       detail: formatTagDiff(categoryDiff.added, categoryDiff.removed),
@@ -145,7 +133,6 @@ function diffReferenceMetadata(
     const nextTitle = resolveScreenTitle(draft.featuredScreenId, combinedScreens);
     changes.push({
       id: 'meta-cover',
-      section: 'Metadata',
       kind: 'modified',
       label: 'Card Cover',
       detail: !prevCover
@@ -162,8 +149,8 @@ function diffReferenceMetadata(
 function diffScreens(
   originalScreens: ScreenItem[],
   draftScreens: ScreenItem[],
-): ReferenceChangeItem[] {
-  const changes: ReferenceChangeItem[] = [];
+): ChangeSummaryItem[] {
+  const changes: ChangeSummaryItem[] = [];
   const origById = new Map(originalScreens.map((s) => [s.id, s]));
   const draftById = new Map(draftScreens.map((s) => [s.id, s]));
 
@@ -172,7 +159,6 @@ function diffScreens(
       const title = screen.title.trim() || 'Untitled Screen';
       changes.push({
         id: `screen-add-${screen.id}`,
-        section: 'Screens',
         kind: 'added',
         label: `Screen "${title}"`,
         detail: `Added (${screen.viewport ?? 'desktop'})`,
@@ -185,7 +171,6 @@ function diffScreens(
       const title = screen.title.trim() || 'Untitled Screen';
       changes.push({
         id: `screen-del-${screen.id}`,
-        section: 'Screens',
         kind: 'removed',
         label: `Screen "${title}"`,
         detail: 'Removed screen',
@@ -231,7 +216,6 @@ function diffScreens(
       const displayTitle = curr.title.trim() || prev.title.trim() || 'Untitled Screen';
       changes.push({
         id: `screen-mod-${curr.id}`,
-        section: 'Screens',
         kind: 'modified',
         label: `Screen "${displayTitle}"`,
         detail: details.join(' · '),
@@ -252,7 +236,6 @@ function diffScreens(
     );
     changes.push({
       id: 'screens-reorder',
-      section: 'Screens',
       kind: 'reordered',
       label: 'Screen Order',
       detail: orderedLabels.join(' · '),
@@ -266,8 +249,8 @@ function diffFlowGroups(
   originalGroups: FlowGroup[],
   draftGroups: FlowGroup[],
   combinedScreens: ScreenItem[],
-): ReferenceChangeItem[] {
-  const changes: ReferenceChangeItem[] = [];
+): ChangeSummaryItem[] {
+  const changes: ChangeSummaryItem[] = [];
   const origById = new Map(originalGroups.map((g) => [g.id, g]));
   const draftById = new Map(draftGroups.map((g) => [g.id, g]));
 
@@ -277,7 +260,6 @@ function diffFlowGroups(
       const stepCount = group.screenIds.length;
       changes.push({
         id: `flow-add-${group.id}`,
-        section: 'Flow Sequences',
         kind: 'added',
         label: `Flow "${name}"`,
         detail: `Added (${stepCount} ${stepCount === 1 ? 'step' : 'steps'})`,
@@ -290,7 +272,6 @@ function diffFlowGroups(
       const name = group.name.trim() || 'Untitled Flow';
       changes.push({
         id: `flow-del-${group.id}`,
-        section: 'Flow Sequences',
         kind: 'removed',
         label: `Flow "${name}"`,
         detail: 'Removed flow sequence',
@@ -339,7 +320,6 @@ function diffFlowGroups(
       const displayName = curr.name.trim() || prev.name.trim() || 'Untitled Flow';
       changes.push({
         id: `flow-mod-${curr.id}`,
-        section: 'Flow Sequences',
         kind: 'modified',
         label: `Flow "${displayName}"`,
         detail: details.join(' · '),
@@ -357,7 +337,7 @@ function diffFlowGroups(
 export function diffDesignReferences(
   original: DesignReference,
   draft: DesignReference,
-): ReferenceChangeItem[] {
+): ChangeSummaryItem[] {
   const combinedScreens = [...draft.screens, ...original.screens];
   return [
     ...diffReferenceMetadata(original, draft, combinedScreens),

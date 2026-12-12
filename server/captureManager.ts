@@ -8,7 +8,6 @@ import type {
   CaptureMetadataSuggestion,
   CapturedScreenDraft,
   InteractiveSessionState,
-  PlatformKind,
   QuickCaptureResponse,
   ViewportKind,
 } from '../src/types/library.ts';
@@ -37,8 +36,6 @@ interface DomSnapshot {
 
 interface ActiveInteractiveSession {
   sessionId: string;
-  slug: string;
-  persistentProfile: boolean;
   context: BrowserContext;
   pages: Page[];
   browser?: Browser;
@@ -56,7 +53,7 @@ const IMAGE_MIME_BY_EXT: Record<string, string> = {
   avif: 'image/avif',
 };
 
-export function bufferToImageDataUrl(buffer: Buffer, ext: string): string {
+function bufferToImageDataUrl(buffer: Buffer, ext: string): string {
   const normalizedExt = ext === 'jpeg' ? 'jpg' : ext.toLowerCase();
   const mime = IMAGE_MIME_BY_EXT[normalizedExt] ?? 'image/png';
   return `data:${mime};base64,${buffer.toString('base64')}`;
@@ -99,7 +96,7 @@ export function sanitizeSlug(input: string): string {
   return cleaned || `site-${Date.now()}`;
 }
 
-export function normalizeTargetUrl(raw: string): string {
+function normalizeTargetUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) {
     throw new Error('Please enter a website URL.');
@@ -436,7 +433,6 @@ export class CaptureManager {
 
   async quickCapture(options: {
     url: string;
-    slug?: string;
     includeMobile?: boolean;
     fullPage?: boolean;
   }): Promise<QuickCaptureResponse> {
@@ -538,24 +534,18 @@ export class CaptureManager {
     }
     return {
       active: true,
-      sessionId: this.activeSession.sessionId,
       currentUrl,
       currentTitle,
-      persistentProfile: this.activeSession.persistentProfile,
-      slug: this.activeSession.slug,
     };
   }
 
   async startInteractiveSession(options: {
     url: string;
-    slug?: string;
     persistentProfile?: boolean;
   }): Promise<InteractiveSessionState> {
     await this.closeInteractiveSession();
 
     const targetUrl = normalizeTargetUrl(options.url);
-    const parsed = new URL(targetUrl);
-    const slug = sanitizeSlug(options.slug || parsed.hostname);
     const persistent = options.persistentProfile !== false;
 
     let context: BrowserContext;
@@ -576,8 +566,6 @@ export class CaptureManager {
     const firstPage = existingPages[0] ?? (await context.newPage());
     const session: ActiveInteractiveSession = {
       sessionId: crypto.randomUUID(),
-      slug,
-      persistentProfile: persistent,
       context,
       pages: [firstPage, ...existingPages.slice(1)],
       browser,
@@ -602,9 +590,7 @@ export class CaptureManager {
   }
 
   async snapInteractiveScreen(options: {
-    slug?: string;
     viewport?: ViewportKind;
-    platform?: PlatformKind;
     title?: string;
   }): Promise<{ metadata: CaptureMetadataSuggestion; screen: CapturedScreenDraft }> {
     const page = this.getCurrentInteractivePage();
@@ -649,7 +635,7 @@ export class CaptureManager {
         tempId: crypto.randomUUID(),
         title: options.title?.trim() || (viewportMode === 'mobile' ? `${fallbackTitle} (Mobile)` : fallbackTitle),
         imageUrl: bufferToImageDataUrl(screenshotBuffer, 'png'),
-        platform: options.platform ?? 'Web',
+        platform: 'Web',
         viewport: viewportMode,
         sourceUrl: currentUrl,
         suggestedScreenTypes: heuristics.screenTypes,
