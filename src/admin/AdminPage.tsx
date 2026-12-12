@@ -822,34 +822,22 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                   </button>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-neutral-600 dark:text-neutral-400">
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={includeMobileCapture}
-                      onChange={(e) => setIncludeMobileCapture(e.target.checked)}
-                      className="rounded"
-                    />
-                    Also capture mobile (390×844) in Quick Capture
-                  </label>
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={fullPageCapture}
-                      onChange={(e) => setFullPageCapture(e.target.checked)}
-                      className="rounded"
-                    />
-                    Full-page desktop screenshot
-                  </label>
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={persistentProfile}
-                      onChange={(e) => setPersistentProfile(e.target.checked)}
-                      className="rounded"
-                    />
-                    Remember logins locally (.blip-auth)
-                  </label>
+                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <AdminCheckbox
+                    label="Also capture mobile (390×844) in Quick Capture"
+                    checked={includeMobileCapture}
+                    onChange={setIncludeMobileCapture}
+                  />
+                  <AdminCheckbox
+                    label="Full-page desktop screenshot"
+                    checked={fullPageCapture}
+                    onChange={setFullPageCapture}
+                  />
+                  <AdminCheckbox
+                    label="Remember logins locally (.blip-auth)"
+                    checked={persistentProfile}
+                    onChange={setPersistentProfile}
+                  />
                   <button
                     type="button"
                     onClick={handleClearProfile}
@@ -1007,16 +995,12 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                   </div>
 
                   <div className="flex items-end">
-                    <label className="mb-2 inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(draft.featured)}
-                        onChange={(e) =>
-                          setDraft((p) => ({ ...p, featured: e.target.checked }))
-                        }
-                      />
-                      Featured
-                    </label>
+                    <AdminCheckbox
+                      label="Featured"
+                      checked={Boolean(draft.featured)}
+                      onChange={(featured) => setDraft((p) => ({ ...p, featured }))}
+                      className="font-medium sm:min-h-[38px]"
+                    />
                   </div>
 
                   {/* Icon & Platform */}
@@ -1723,5 +1707,53 @@ function TaxonomyEditorPanel({
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * Stylized checkbox matching the Admin Dashboard monochrome control palette
+ * while preserving a native visually hidden checkbox for keyboard and screen-reader accessibility.
+ */
+function AdminCheckbox({
+  label,
+  checked,
+  onChange,
+  className = '',
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <label
+      className={`group inline-flex cursor-pointer items-center gap-2 select-none text-xs transition-colors ${
+        checked
+          ? 'text-neutral-900 dark:text-neutral-100'
+          : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
+      } ${className}`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-900/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-white/30 dark:peer-focus-visible:ring-offset-[#171719] ${
+          checked
+            ? 'border-neutral-900 bg-neutral-900 text-white shadow-xs dark:border-white dark:bg-white dark:text-neutral-950'
+            : 'border-neutral-300 bg-neutral-50 group-hover:border-neutral-400 dark:border-neutral-700 dark:bg-[#111113] dark:group-hover:border-neutral-500'
+        }`}
+      >
+        <Check
+          className={`h-3 w-3 stroke-[2.5] transition-transform duration-150 ${
+            checked ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+          }`}
+        />
+      </span>
+      <span>{label}</span>
+    </label>
   );
 }
