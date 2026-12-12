@@ -209,6 +209,9 @@ export function filterReferences(
     if (ref.platform !== filters.platform) {
       return false;
     }
+    if (filters.sortBy === 'featured' && !ref.featured) {
+      return false;
+    }
     if (
       filters.categories.length > 0 &&
       !filters.categories.some((cat) => ref.categories.includes(cat))
@@ -254,10 +257,6 @@ export function filterReferences(
   return [...filtered].sort((a, b) => {
     if (filters.sortBy === 'name') {
       return a.name.localeCompare(b.name);
-    }
-    if (filters.sortBy === 'featured') {
-      const featDiff = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
-      if (featDiff !== 0) return featDiff;
     }
     return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
   });

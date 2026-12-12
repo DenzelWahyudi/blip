@@ -165,7 +165,10 @@ export default function App() {
   );
 
   const savedTotalCount = savedState.referenceIds.length + savedState.screenKeys.length;
-  const hasActiveFilters = countActiveTaxonomyFilters(filters) > 0 || Boolean(filters.query);
+  const hasActiveFilters =
+    countActiveTaxonomyFilters(filters) > 0 ||
+    Boolean(filters.query) ||
+    filters.sortBy === 'featured';
 
   const handleOpenScreenFromExternal = useCallback(
     (ref: DesignReference, screen: ScreenItem) => {
