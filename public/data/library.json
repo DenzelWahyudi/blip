@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T07:02:53.456Z",
+  "updatedAt": "2026-12-12T07:19:11.344Z",
   "taxonomy": {
     "categories": [
       "Business",
@@ -240,72 +240,6 @@
             "scr-attio-1",
             "scr-attio-3",
             "scr-attio-2"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ref-revolut",
-      "slug": "sample-revolut",
-      "name": "Revolut",
-      "tagline": "Send, spend, and save",
-      "url": "https://www.revolut.com",
-      "platform": "iOS",
-      "categories": [
-        "Finance"
-      ],
-      "iconUrl": "/library/sample-revolut/icon.svg",
-      "featuredScreenId": "scr-revolut-2",
-      "featured": true,
-      "createdAt": "2026-12-08T14:00:00.000Z",
-      "updatedAt": "2026-12-10T18:00:00.000Z",
-      "screens": [
-        {
-          "id": "scr-revolut-2",
-          "title": "Multi-Currency Accounts",
-          "imageUrl": "/library/sample-revolut/screens/accounts-ios.svg",
-          "platform": "iOS",
-          "screenTypes": [
-            "Home",
-            "Charts"
-          ],
-          "uiElements": [
-            "Card",
-            "Progress Indicator",
-            "Tabs"
-          ],
-          "flow": "Reporting",
-          "highlighted": true,
-          "viewport": "mobile",
-          "createdAt": "2026-12-08T14:02:00.000Z"
-        },
-        {
-          "id": "scr-revolut-3",
-          "title": "Instant Transfer & FX",
-          "imageUrl": "/library/sample-revolut/screens/transfer-ios.svg",
-          "platform": "iOS",
-          "screenTypes": [
-            "Filter & Sort"
-          ],
-          "uiElements": [
-            "Card",
-            "Dialog"
-          ],
-          "flow": "Chatting & Sending",
-          "highlighted": false,
-          "viewport": "mobile",
-          "createdAt": "2026-12-08T14:03:00.000Z"
-        }
-      ],
-      "flowGroups": [
-        {
-          "id": "flow-revolut-send",
-          "name": "Account Overview to Transfer",
-          "flowCategory": "Chatting & Sending",
-          "description": "Reviewing multi-currency balances and initiating a peer transfer.",
-          "screenIds": [
-            "scr-revolut-2",
-            "scr-revolut-3"
           ]
         }
       ]

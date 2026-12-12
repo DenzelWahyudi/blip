@@ -49,6 +49,8 @@ import {
   snapInteractiveSession,
   startInteractiveSession,
 } from './adminApi';
+import { ReferenceChangesPanel } from './ReferenceChangesPanel';
+import { diffDesignReferences, hasNewReferenceChanges } from './referenceDiff';
 
 interface AdminPageProps {
   onBackToSite: () => void;
@@ -459,8 +461,29 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
     }
   };
 
+  const isEditingExisting = selectedRefId !== '__new__';
+
+  const originalReference = useMemo(() => {
+    if (!isEditingExisting || !library) return null;
+    return library.references.find((r) => r.id === selectedRefId) ?? null;
+  }, [isEditingExisting, library, selectedRefId]);
+
+  const existingRefChanges = useMemo(() => {
+    if (!originalReference) return [];
+    return diffDesignReferences(originalReference, draft);
+  }, [originalReference, draft]);
+
+  const hasChanges = isEditingExisting
+    ? originalReference
+      ? existingRefChanges.length > 0
+      : true
+    : hasNewReferenceChanges(draft);
+
   const handleSaveReference = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hasChanges) {
+      return;
+    }
     if (!draft.name.trim()) {
       showStatus('error', 'Name is required.');
       return;
@@ -722,8 +745,14 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-neutral-900 dark:text-white">
-                          {ref.name}
+                        <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-neutral-900 dark:text-white">
+                          <span className="truncate">{ref.name}</span>
+                          {selectedRefId === ref.id && hasChanges && (
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                              title="Unsaved changes"
+                            />
+                          )}
                         </p>
                         <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                           {ref.platform} · {ref.screens.length}{' '}
@@ -914,19 +943,41 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
 
               {/* Reference Metadata Form */}
               <section className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-[#171719]">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-base font-bold text-neutral-950 dark:text-white">
-                    {selectedRefId === '__new__' ? 'New Design Reference' : `Editing: ${draft.name}`}
-                  </h2>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-base font-bold text-neutral-950 dark:text-white">
+                      {selectedRefId === '__new__' ? 'New Design Reference' : `Editing: ${draft.name}`}
+                    </h2>
+                    {isEditingExisting && (
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                          hasChanges
+                            ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            : 'border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400'
+                        }`}
+                      >
+                        {hasChanges
+                          ? `${existingRefChanges.length} ${existingRefChanges.length === 1 ? 'change' : 'changes'}`
+                          : 'No changes'}
+                      </span>
+                    )}
+                  </div>
                   <button
                     type="submit"
-                    disabled={saving}
-                    className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                    disabled={saving || !hasChanges}
+                    title={!hasChanges ? 'Make a change before saving' : undefined}
+                    className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-neutral-900 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:disabled:hover:bg-white"
                   >
                     {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                     Save Reference
                   </button>
                 </div>
+
+                {isEditingExisting && existingRefChanges.length > 0 && (
+                  <div className="mb-4">
+                    <ReferenceChangesPanel changes={existingRefChanges} />
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -1179,15 +1230,26 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
               />
 
               {/* Bottom Save Action */}
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
-                >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  Save Reference to Local Library
-                </button>
+              <div className="space-y-3">
+                {isEditingExisting && existingRefChanges.length > 0 && (
+                  <ReferenceChangesPanel changes={existingRefChanges} compact />
+                )}
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  {!hasChanges && (
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                      {isEditingExisting ? 'No changes made yet.' : 'Enter or capture details to save.'}
+                    </span>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={saving || !hasChanges}
+                    title={!hasChanges ? 'Make a change before saving' : undefined}
+                    className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-neutral-900 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:disabled:hover:bg-white"
+                  >
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    Save Reference to Local Library
+                  </button>
+                </div>
               </div>
             </form>
           )}

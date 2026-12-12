@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="28" fill="#0075eb"/>
-  <rect x="4" y="4" width="120" height="120" rx="24" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
-  <text x="64" y="76" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="52" font-weight="800" fill="#ffffff">R</text>
-</svg>
