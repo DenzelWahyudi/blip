@@ -560,7 +560,6 @@ export default function AdminPage({ onBackToSite, onLibraryChanged }: AdminPageP
                   type="password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Enter ADMIN_PASSWORD"
                   autoFocus
                   className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pr-4 pl-10 text-sm text-neutral-950 outline-none focus:border-neutral-500 dark:border-neutral-700 dark:bg-[#111113] dark:text-white"
                 />

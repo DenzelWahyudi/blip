@@ -3,7 +3,44 @@ import type {
   LibraryData,
   PlatformKind,
   ScreenItem,
+  TaxonomyConfig,
 } from '../types/library';
+
+export type TaxonomyBucket = 'categories' | 'screenTypes' | 'uiElements' | 'flows';
+
+export interface TaxonomyBucketMeta {
+  bucket: TaxonomyBucket;
+  label: string;
+  modalTitle: string;
+  optionsKey: keyof TaxonomyConfig;
+}
+
+export const TAXONOMY_BUCKETS: TaxonomyBucketMeta[] = [
+  {
+    bucket: 'categories',
+    label: 'Categories',
+    modalTitle: 'Categories',
+    optionsKey: 'categories',
+  },
+  {
+    bucket: 'screenTypes',
+    label: 'Screens',
+    modalTitle: 'Screen Types',
+    optionsKey: 'screenTypes',
+  },
+  {
+    bucket: 'uiElements',
+    label: 'UI Elements',
+    modalTitle: 'UI Elements',
+    optionsKey: 'uiElements',
+  },
+  {
+    bucket: 'flows',
+    label: 'Flows',
+    modalTitle: 'Flows',
+    optionsKey: 'flows',
+  },
+];
 
 export interface ActiveFilters {
   platform: 'All' | PlatformKind;

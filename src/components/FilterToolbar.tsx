@@ -1,8 +1,25 @@
-import { useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Check,
+  Eye,
+  Globe,
+  Layers,
+  Monitor,
+  Route,
+  SlidersHorizontal,
+  Smartphone,
+  SquareStack,
+  X,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { PlatformKind, TaxonomyConfig } from '../types/library';
-import { countActiveTaxonomyFilters } from '../lib/libraryApi';
-import type { ActiveFilters } from '../lib/libraryApi';
+import {
+  countActiveTaxonomyFilters,
+  TAXONOMY_BUCKETS,
+  type ActiveFilters,
+  type TaxonomyBucket,
+} from '../lib/libraryApi';
+import { FilterTagDropdowns } from './FilterTagDropdowns';
 
 interface FilterToolbarProps {
   filters: ActiveFilters;
@@ -12,13 +29,29 @@ interface FilterToolbarProps {
   onResetFilters: () => void;
 }
 
-const PLATFORMS: Array<'All' | PlatformKind> = ['All', 'Web', 'iOS'];
+const BUCKET_ICONS: Record<TaxonomyBucket, LucideIcon> = {
+  categories: Layers,
+  screenTypes: SquareStack,
+  uiElements: Eye,
+  flows: Route,
+};
+
+const PLATFORMS: Array<{ value: 'All' | PlatformKind; label: string; icon: LucideIcon }> = [
+  { value: 'All', label: 'All', icon: Globe },
+  { value: 'Web', label: 'Web', icon: Monitor },
+  { value: 'iOS', label: 'iOS', icon: Smartphone },
+];
+
 const SORT_TABS: Array<{ label: string; value: ActiveFilters['sortBy'] }> = [
   { label: 'Latest', value: 'latest' },
   { label: 'Featured', value: 'featured' },
   { label: 'A–Z', value: 'name' },
 ];
 
+/**
+ * Renders the home filter toolbar, inline taxonomy tag dropdowns, and the
+ * centered two-column filter modal.
+ */
 export function FilterToolbar({
   filters,
   taxonomy,
@@ -26,13 +59,24 @@ export function FilterToolbar({
   onUpdateFilters,
   onResetFilters,
 }: FilterToolbarProps) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activeBucket, setActiveBucket] = useState<TaxonomyBucket>('categories');
   const activeCount = countActiveTaxonomyFilters(filters) + (filters.query ? 1 : 0);
 
-  const toggleBucketTag = (
-    bucket: 'categories' | 'screenTypes' | 'uiElements' | 'flows',
-    tag: string,
-  ) => {
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setModalOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalOpen]);
+
+  const toggleBucketTag = (bucket: TaxonomyBucket, tag: string) => {
     onUpdateFilters((prev) => {
       const exists = prev[bucket].includes(tag);
       return {
@@ -42,29 +86,34 @@ export function FilterToolbar({
     });
   };
 
+  const activeBucketMeta =
+    TAXONOMY_BUCKETS.find((item) => item.bucket === activeBucket) ?? TAXONOMY_BUCKETS[0];
+  const activeBucketOptions = taxonomy[activeBucketMeta.optionsKey];
+  const activeBucketSelected = filters[activeBucketMeta.bucket];
+
   return (
     <>
       <div className="mx-auto max-w-[1440px] px-4 pt-2 pb-5 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* Left: Platform Pill Switch + Vertical Divider + Sort Tabs */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
-            <div className="inline-flex items-center rounded-full border border-neutral-200/90 bg-neutral-100/80 p-1 dark:border-white/[0.08] dark:bg-[#161618]">
-              {PLATFORMS.map((platform) => {
-                const active = filters.platform === platform;
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          {/* Left: Platform Pill Switch + Vertical Divider + Inline Filter Tag Dropdowns */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+            <div className="inline-flex items-center rounded-full border border-neutral-200/90 bg-neutral-100/80 p-1 dark:border-white/[0.08] dark:bg-[#1a1a1c]">
+              {PLATFORMS.map(({ value, label }) => {
+                const active = filters.platform === value;
                 return (
                   <button
-                    key={platform}
+                    key={value}
                     type="button"
                     onClick={() =>
-                      onUpdateFilters((prev) => ({ ...prev, platform }))
+                      onUpdateFilters((prev) => ({ ...prev, platform: value }))
                     }
-                    className={`rounded-full px-3 py-1 text-[13px] leading-none font-semibold transition-colors ${
+                    className={`rounded-full px-3 py-1 text-[13px] leading-none font-medium transition-colors ${
                       active
-                        ? 'bg-neutral-900 text-white dark:bg-[#2a2a2d] dark:text-white'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-300'
+                        ? 'bg-neutral-900 text-white dark:bg-[#2c2c30] dark:text-white'
+                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
                     }`}
                   >
-                    {platform}
+                    {label}
                   </button>
                 );
               })}
@@ -72,10 +121,31 @@ export function FilterToolbar({
 
             <span
               aria-hidden="true"
-              className="hidden h-4 w-px bg-neutral-300 sm:inline-block dark:bg-neutral-800"
+              className="hidden h-5 w-px bg-neutral-300 sm:inline-block dark:bg-white/[0.12]"
             />
 
-            <div className="flex items-center gap-5 sm:gap-6">
+            <FilterTagDropdowns
+              taxonomy={taxonomy}
+              filters={filters}
+              onToggleTag={toggleBucketTag}
+            />
+          </div>
+
+          {/* Right: Stacked Count + Sort Tabs + Reset + Filter Modal Trigger */}
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="text-right text-[11px] leading-[1.25] text-neutral-500 dark:text-neutral-400">
+              <span className="block">Showing</span>
+              <span className="block font-medium text-neutral-700 dark:text-neutral-300">
+                {totalResults} {totalResults === 1 ? 'reference' : 'references'}
+              </span>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="hidden h-5 w-px bg-neutral-300 sm:inline-block dark:bg-white/[0.12]"
+            />
+
+            <div className="flex items-center gap-4 sm:gap-5">
               {SORT_TABS.map((tab) => {
                 const active = filters.sortBy === tab.value;
                 return (
@@ -85,7 +155,7 @@ export function FilterToolbar({
                     onClick={() =>
                       onUpdateFilters((prev) => ({ ...prev, sortBy: tab.value }))
                     }
-                    className={`relative pt-1 pb-2 text-sm font-semibold transition-colors ${
+                    className={`relative pt-1 pb-1.5 text-[13px] font-semibold transition-colors ${
                       active
                         ? 'text-neutral-950 dark:text-white'
                         : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-500 dark:hover:text-neutral-200'
@@ -99,19 +169,12 @@ export function FilterToolbar({
                 );
               })}
             </div>
-          </div>
-
-          {/* Right: Count + Reset + Filter Drawer Trigger */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-neutral-500 dark:text-neutral-500">
-              {totalResults} {totalResults === 1 ? 'reference' : 'references'}
-            </span>
 
             {activeCount > 0 && (
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-200/70 dark:text-neutral-300 dark:hover:bg-white/10"
+                className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-200/70 dark:text-neutral-300 dark:hover:bg-white/10"
               >
                 <X className="h-3 w-3" />
                 Reset ({activeCount})
@@ -120,13 +183,17 @@ export function FilterToolbar({
 
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-200/70 dark:text-white dark:hover:bg-white/10"
+              onClick={() => setModalOpen(true)}
+              className={`inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+                activeCount > 0
+                  ? 'border-[1.5px] border-neutral-900 bg-neutral-900/[0.04] text-neutral-950 dark:border-white dark:bg-white/[0.06] dark:text-white'
+                  : 'border border-neutral-300 text-neutral-800 hover:border-neutral-400 hover:bg-neutral-100 dark:border-white/[0.14] dark:text-neutral-200 dark:hover:border-white/30 dark:hover:bg-white/[0.05]'
+              }`}
             >
-              <SlidersHorizontal className="h-4 w-4" />
+              <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Filter</span>
               {activeCount > 0 && (
-                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-neutral-900 px-1 text-[10px] font-bold text-white dark:bg-white dark:text-neutral-950">
+                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-neutral-900 px-1 text-[11px] font-bold leading-none text-white dark:bg-white dark:text-neutral-950">
                   {activeCount}
                 </span>
               )}
@@ -134,200 +201,177 @@ export function FilterToolbar({
           </div>
         </div>
 
-        {/* Active Filter Pills Strip */}
-        {activeCount > 0 && (
+        {/* Active Search Query Pill (when a text query is active) */}
+        {filters.query && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {filters.platform !== 'All' && (
-              <FilterChip
-                label={`Platform: ${filters.platform}`}
-                onRemove={() => onUpdateFilters((p) => ({ ...p, platform: 'All' }))}
-              />
-            )}
-            {filters.query && (
-              <FilterChip
-                label={`Search: "${filters.query}"`}
-                onRemove={() => onUpdateFilters((p) => ({ ...p, query: '' }))}
-              />
-            )}
-            {filters.categories.map((cat) => (
-              <FilterChip
-                key={`cat-${cat}`}
-                label={cat}
-                onRemove={() => toggleBucketTag('categories', cat)}
-              />
-            ))}
-            {filters.screenTypes.map((st) => (
-              <FilterChip
-                key={`st-${st}`}
-                label={`Screen: ${st}`}
-                onRemove={() => toggleBucketTag('screenTypes', st)}
-              />
-            ))}
-            {filters.uiElements.map((ui) => (
-              <FilterChip
-                key={`ui-${ui}`}
-                label={`UI: ${ui}`}
-                onRemove={() => toggleBucketTag('uiElements', ui)}
-              />
-            ))}
-            {filters.flows.map((fl) => (
-              <FilterChip
-                key={`fl-${fl}`}
-                label={`Flow: ${fl}`}
-                onRemove={() => toggleBucketTag('flows', fl)}
-              />
-            ))}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-800 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-neutral-200">
+              Search: &ldquo;{filters.query}&rdquo;
+              <button
+                type="button"
+                onClick={() => onUpdateFilters((p) => ({ ...p, query: '' }))}
+                className="rounded-full p-0.5 hover:bg-neutral-300 dark:hover:bg-white/15"
+                aria-label="Clear search query"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
           </div>
         )}
       </div>
 
-      {/* Multi-Filter Slide-Over Drawer */}
-      {drawerOpen && (
+      {/* Centered Multi-Filter Modal */}
+      {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in"
-          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+          onClick={() => setModalOpen(false)}
         >
-          <aside
-            className="flex h-full w-full max-w-md flex-col border-l border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#161618]"
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="filter-modal-title"
+            className="flex h-[min(540px,85vh)] w-full max-w-[740px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl animate-slide-up dark:border-white/[0.1] dark:bg-gradient-to-b dark:from-[#232326] dark:to-[#1a1a1d]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
-              <h3 className="text-base font-semibold text-neutral-950 dark:text-white">
+            {/* Top Bar */}
+            <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 sm:px-5 sm:py-3.5 dark:border-white/[0.08]">
+              <h3
+                id="filter-modal-title"
+                className="shrink-0 whitespace-nowrap text-sm font-medium text-neutral-600 dark:text-neutral-300"
+              >
                 Filter Library
               </h3>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-                aria-label="Close filters"
-              >
-                <X className="h-4 w-4" />
-              </button>
+
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <div
+                  role="group"
+                  aria-label="Platform filter"
+                  className="flex items-center gap-0.5 sm:gap-1"
+                >
+                  {PLATFORMS.map(({ value, label, icon: Icon }) => {
+                    const active = filters.platform === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() =>
+                          onUpdateFilters((prev) => ({ ...prev, platform: value }))
+                        }
+                        aria-pressed={active}
+                        title={label}
+                        className={`inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11px] font-medium transition-colors sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+                          active
+                            ? 'bg-neutral-900 text-white dark:bg-white/[0.14] dark:text-white'
+                            : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-px bg-neutral-200 dark:bg-white/[0.1]"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                  aria-label="Close filters"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              <div>
-                <p className="mb-2.5 text-xs font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
-                  Platform
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {PLATFORMS.map((p) => (
+            {/* Two-Column Body: Left Bucket Sidebar + Right Options List */}
+            <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+              <nav
+                aria-label="Filter categories"
+                className="flex shrink-0 gap-1 overflow-x-auto border-b border-neutral-200 p-2.5 sm:w-52 sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:p-3 dark:border-white/[0.08]"
+              >
+                {TAXONOMY_BUCKETS.map(({ bucket, label }) => {
+                  const Icon = BUCKET_ICONS[bucket];
+                  const isActive = activeBucket === bucket;
+                  const count = filters[bucket].length;
+
+                  return (
                     <button
-                      key={p}
+                      key={bucket}
                       type="button"
-                      onClick={() => onUpdateFilters((prev) => ({ ...prev, platform: p }))}
-                      className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                        filters.platform === p
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                          : 'border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                      onClick={() => setActiveBucket(bucket)}
+                      className={`flex shrink-0 items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition-colors sm:w-full ${
+                        isActive
+                          ? 'bg-neutral-100 text-neutral-950 dark:bg-white/[0.1] dark:text-white'
+                          : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-white/[0.05] dark:hover:text-white'
                       }`}
                     >
-                      {p}
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 shrink-0 opacity-85" />
+                        <span>{label}</span>
+                      </span>
+                      {count > 0 && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-900 px-1.5 text-[11px] font-bold text-white dark:bg-white dark:text-neutral-950">
+                          {count}
+                        </span>
+                      )}
                     </button>
-                  ))}
+                  );
+                })}
+              </nav>
+
+              <div className="flex-1 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-4">
+                <p className="mb-2 px-2.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                  {activeBucketMeta.modalTitle}
+                </p>
+                <div className="space-y-0.5">
+                  {activeBucketOptions.map((item) => {
+                    const selected = activeBucketSelected.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => toggleBucketTag(activeBucketMeta.bucket, item)}
+                        className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-[13px] font-semibold transition-colors ${
+                          selected
+                            ? 'bg-neutral-100 text-neutral-950 dark:bg-white/[0.09] dark:text-white'
+                            : 'text-neutral-800 hover:bg-neutral-100/70 dark:text-neutral-100 dark:hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <span className="truncate">{item}</span>
+                        {selected && (
+                          <Check className="h-4 w-4 shrink-0 text-neutral-900 dark:text-white" />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-
-              <FilterSection
-                title="Categories"
-                options={taxonomy.categories}
-                selected={filters.categories}
-                onToggle={(tag) => toggleBucketTag('categories', tag)}
-              />
-              <FilterSection
-                title="Screen Types"
-                options={taxonomy.screenTypes}
-                selected={filters.screenTypes}
-                onToggle={(tag) => toggleBucketTag('screenTypes', tag)}
-              />
-              <FilterSection
-                title="UI Elements"
-                options={taxonomy.uiElements}
-                selected={filters.uiElements}
-                onToggle={(tag) => toggleBucketTag('uiElements', tag)}
-              />
-              <FilterSection
-                title="Flows"
-                options={taxonomy.flows}
-                selected={filters.flows}
-                onToggle={(tag) => toggleBucketTag('flows', tag)}
-              />
             </div>
 
-            <div className="flex items-center justify-between border-t border-neutral-200 px-6 py-4 dark:border-neutral-800">
+            {/* Footer */}
+            <div className="flex items-center justify-between border-t border-neutral-200 px-5 py-3.5 dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
+                className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
               >
                 Clear all
               </button>
               <button
                 type="button"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                onClick={() => setModalOpen(false)}
+                className="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
                 Show {totalResults} {totalResults === 1 ? 'result' : 'results'}
               </button>
             </div>
-          </aside>
+          </div>
         </div>
       )}
     </>
-  );
-}
-
-function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-200/80 px-3 py-1 text-xs font-medium text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-      {label}
-      <button
-        type="button"
-        onClick={onRemove}
-        className="rounded-full p-0.5 hover:bg-neutral-300 dark:hover:bg-neutral-700"
-        aria-label={`Remove ${label}`}
-      >
-        <X className="h-3 w-3" />
-      </button>
-    </span>
-  );
-}
-
-function FilterSection({
-  title,
-  options,
-  selected,
-  onToggle,
-}: {
-  title: string;
-  options: string[];
-  selected: string[];
-  onToggle: (value: string) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-2.5 text-xs font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
-        {title}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((item) => {
-          const active = selected.includes(item);
-          return (
-            <button
-              key={item}
-              type="button"
-              onClick={() => onToggle(item)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                active
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                  : 'border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'
-              }`}
-            >
-              {item}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
