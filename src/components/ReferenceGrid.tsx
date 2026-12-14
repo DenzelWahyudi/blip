@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { Bookmark, Layers } from 'lucide-react';
 import type { DesignReference } from '../types/library';
 import { assetUrl, getFeaturedScreen } from '../lib/libraryApi';
@@ -19,6 +20,24 @@ export function ReferenceGrid({
   onResetFilters,
   hasActiveFilters,
 }: ReferenceGridProps) {
+  const handleReferenceLinkClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    slug: string,
+  ) => {
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    ) {
+      return;
+    }
+    e.preventDefault();
+    onOpenReference(slug);
+  };
+
   if (references.length === 0) {
     return (
       <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8">
@@ -54,21 +73,11 @@ export function ReferenceGrid({
           const isSaved = savedReferenceIds.includes(ref.id);
           const isMobilePreview =
             preview?.viewport === 'mobile' || preview?.platform === 'iOS';
+          const detailHref = `/app/${encodeURIComponent(ref.slug)}`;
 
           return (
             <article key={ref.id} className="group flex flex-col">
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => onOpenReference(ref.slug)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onOpenReference(ref.slug);
-                  }
-                }}
-                className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 p-5 transition-all duration-200 group-hover:border-neutral-300 group-hover:bg-neutral-200/60 dark:border-neutral-800/80 dark:bg-[#1b1b1d] dark:group-hover:border-neutral-700 dark:group-hover:bg-[#222225]"
-              >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 transition-all duration-200 group-hover:border-neutral-300 group-hover:bg-neutral-200/60 dark:border-neutral-800/80 dark:bg-[#1b1b1d] dark:group-hover:border-neutral-700 dark:group-hover:bg-[#222225]">
                 {/* Top Badges */}
                 <div className="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-1.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <span className="rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
@@ -92,29 +101,36 @@ export function ReferenceGrid({
                   <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} />
                 </button>
 
-                {preview ? (
-                  <img
-                    src={assetUrl(preview.imageUrl)}
-                    alt={`${ref.name} — ${preview.title}`}
-                    loading="lazy"
-                    className={`transition-transform duration-300 group-hover:scale-[1.02] ${
-                      isMobilePreview
-                        ? 'h-full w-auto max-w-[60%] rounded-xl object-contain shadow-2xl'
-                        : 'h-full w-full rounded-lg object-cover object-top shadow-xl'
-                    }`}
-                  />
-                ) : (
-                  <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                    No preview screen yet
-                  </div>
-                )}
+                <a
+                  href={detailHref}
+                  onClick={(e) => handleReferenceLinkClick(e, ref.slug)}
+                  aria-label={preview ? undefined : `Open ${ref.name}`}
+                  className="flex h-full w-full items-center justify-center rounded-2xl p-5"
+                >
+                  {preview ? (
+                    <img
+                      src={assetUrl(preview.imageUrl)}
+                      alt={`${ref.name} — ${preview.title}`}
+                      loading="lazy"
+                      className={`transition-transform duration-300 group-hover:scale-[1.02] ${
+                        isMobilePreview
+                          ? 'h-full w-auto max-w-[60%] rounded-xl object-contain shadow-2xl'
+                          : 'h-full w-full rounded-lg object-cover object-top shadow-xl'
+                      }`}
+                    />
+                  ) : (
+                    <div className="text-xs text-neutral-500 dark:text-neutral-400">
+                      No preview screen yet
+                    </div>
+                  )}
+                </a>
               </div>
 
               {/* Meta Row Below Card */}
               <div className="mt-3 flex items-center justify-between gap-3 px-0.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenReference(ref.slug)}
+                <a
+                  href={detailHref}
+                  onClick={(e) => handleReferenceLinkClick(e, ref.slug)}
                   className="flex min-w-0 flex-1 items-center gap-3 text-left"
                 >
                   {ref.iconUrl ? (
@@ -139,7 +155,7 @@ export function ReferenceGrid({
                       {ref.tagline}
                     </p>
                   </div>
-                </button>
+                </a>
 
                 {ref.platform && (
                   <span className="shrink-0 rounded-md border border-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
