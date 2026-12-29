@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -24,6 +24,17 @@ interface ScreenLightboxProps {
   onToggleSaveScreen: (referenceId: string, screenId: string) => void;
 }
 
+const DRAG_THRESHOLD_PX = 4;
+
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  scrollLeft: number;
+  scrollTop: number;
+  moved: boolean;
+}
+
 export function ScreenLightbox({
   reference,
   screens,
@@ -34,27 +45,105 @@ export function ScreenLightbox({
   onToggleSaveScreen,
 }: ScreenLightboxProps) {
   const [zoomed, setZoomed] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const suppressClickRef = useRef(false);
 
   const screen = screens[currentIndex];
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < screens.length - 1;
+
+  const resetZoom = useCallback(() => {
+    setZoomed(false);
+    setIsDragging(false);
+    dragRef.current = null;
+    suppressClickRef.current = false;
+    stageRef.current?.scrollTo(0, 0);
+  }, []);
+
+  const goToIndex = useCallback(
+    (nextIndex: number) => {
+      resetZoom();
+      onChangeIndex(nextIndex);
+    },
+    [onChangeIndex, resetZoom],
+  );
+
+  const toggleZoom = () => {
+    if (zoomed) {
+      resetZoom();
+    } else {
+      setZoomed(true);
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    suppressClickRef.current = false;
+    if (!zoomed || e.button !== 0 || e.pointerType === 'touch') return;
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: e.currentTarget.scrollLeft,
+      scrollTop: e.currentTarget.scrollTop,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      drag.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setIsDragging(true);
+    }
+
+    e.currentTarget.scrollLeft = drag.scrollLeft - dx;
+    e.currentTarget.scrollTop = drag.scrollTop - dy;
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    if (drag.moved) {
+      suppressClickRef.current = true;
+    }
+    dragRef.current = null;
+    setIsDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handleStageClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!suppressClickRef.current) return;
+    suppressClickRef.current = false;
+    e.stopPropagation();
+    e.preventDefault();
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowLeft' && hasPrev) {
-        setZoomed(false);
-        onChangeIndex(currentIndex - 1);
+        goToIndex(currentIndex - 1);
       } else if (e.key === 'ArrowRight' && hasNext) {
-        setZoomed(false);
-        onChangeIndex(currentIndex + 1);
+        goToIndex(currentIndex + 1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentIndex, hasNext, hasPrev, onChangeIndex, onClose]);
+  }, [currentIndex, goToIndex, hasNext, hasPrev, onClose]);
 
   if (!screen) return null;
 
@@ -90,18 +179,18 @@ export function ScreenLightbox({
     >
       {/* Main Image Stage */}
       <div
-        className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8"
+        className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Stage Bar */}
-        <div className="pointer-events-none fixed top-4 left-4 right-4 z-20 flex items-center justify-between lg:right-[360px]">
+        <div className="pointer-events-none absolute top-4 right-4 left-4 z-20 flex items-center justify-between">
           <span className="pointer-events-auto rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-neutral-200 backdrop-blur-xs">
             {currentIndex + 1} / {screens.length}
           </span>
           <div className="pointer-events-auto flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setZoomed((z) => !z)}
+              onClick={toggleZoom}
               className="flex h-9 items-center gap-1.5 rounded-full bg-black/70 px-3 text-xs font-medium text-white backdrop-blur-xs hover:bg-neutral-800"
             >
               {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
@@ -122,11 +211,8 @@ export function ScreenLightbox({
         {hasPrev && (
           <button
             type="button"
-            onClick={() => {
-              setZoomed(false);
-              onChangeIndex(currentIndex - 1);
-            }}
-            className="fixed top-1/2 left-4 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-xs hover:bg-neutral-800"
+            onClick={() => goToIndex(currentIndex - 1)}
+            className="absolute top-1/2 left-4 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-xs hover:bg-neutral-800"
             aria-label="Previous screen"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -136,27 +222,38 @@ export function ScreenLightbox({
         {hasNext && (
           <button
             type="button"
-            onClick={() => {
-              setZoomed(false);
-              onChangeIndex(currentIndex + 1);
-            }}
-            className="fixed top-1/2 right-4 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-xs hover:bg-neutral-800 lg:right-[368px]"
+            onClick={() => goToIndex(currentIndex + 1)}
+            className="absolute top-1/2 right-4 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-xs hover:bg-neutral-800"
             aria-label="Next screen"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         )}
 
-        <img
-          src={imgSrc}
-          alt={screen.title}
-          onClick={() => setZoomed((z) => !z)}
-          className={`rounded-xl shadow-2xl transition-all duration-200 ${
-            zoomed
-              ? 'max-h-none max-w-none cursor-zoom-out scale-100'
-              : 'max-h-[82vh] max-w-full cursor-zoom-in object-contain'
+        <div
+          ref={stageRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
+          onClickCapture={handleStageClickCapture}
+          className={`flex h-full w-full overflow-auto p-4 sm:p-8 ${
+            zoomed ? `${isDragging ? 'cursor-grabbing' : 'cursor-grab'} select-none` : ''
           }`}
-        />
+        >
+          <img
+            src={imgSrc}
+            alt={screen.title}
+            draggable={false}
+            onClick={toggleZoom}
+            className={`m-auto shrink-0 rounded-xl shadow-2xl ${
+              zoomed
+                ? 'max-h-none max-w-none'
+                : 'max-h-[82vh] max-w-full cursor-zoom-in object-contain'
+            }`}
+          />
+        </div>
       </div>
 
       {/* Metadata Sidebar */}
