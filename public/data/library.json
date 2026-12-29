@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T11:58:59.000Z",
+  "updatedAt": "2026-12-29T10:28:26.379Z",
   "taxonomy": {
     "categories": [
       "AI",
@@ -44,7 +44,8 @@
       "Chat Bot",
       "Timeline & History",
       "Dark Mode",
-      "Multi-Column Layout"
+      "Multi-Column Layout",
+      "Charts"
     ],
     "uiElements": [
       "Accordion",
@@ -70,11 +71,113 @@
       "Avatar",
       "Icon",
       "Logo",
-      "Photo"
+      "Photo",
+      "Tabs"
     ],
-    "flows": []
+    "flows": [
+      "Reporting",
+      "Setting Up",
+      "Logging In"
+    ]
   },
   "references": [
+    {
+      "id": "ref-bb4f1958",
+      "slug": "cua",
+      "name": "Cua",
+      "tagline": "Cua Driver lets AI agents use desktop apps on macOS, Windows and Linux in the background while you keep working. Open source, MIT licensed,",
+      "url": "https://cua.ai/cua-driver",
+      "platform": "Web",
+      "categories": [
+        "Developer Tools",
+        "AI",
+        "Productivity"
+      ],
+      "iconUrl": "/library/cua/icon-1798540106363.png",
+      "featuredScreenId": "scr-fdb83a98",
+      "featured": false,
+      "screens": [
+        {
+          "id": "scr-fdb83a98",
+          "title": "Agents use your apps while you keep working.",
+          "imageUrl": "/library/cua/screens/1798540106363-a31210-desktop.png",
+          "platform": "Web",
+          "screenTypes": [
+            "Home"
+          ],
+          "uiElements": [
+            "Navigation Menu",
+            "Tabs"
+          ],
+          "highlighted": false,
+          "viewport": "desktop",
+          "sourceUrl": "https://cua.ai/cua-driver",
+          "createdAt": "2026-12-29T10:26:04.160Z"
+        },
+        {
+          "id": "scr-8a73c813",
+          "title": "Cua Driver",
+          "imageUrl": "/library/cua/screens/1798540106363-fd09c0-desktop.png",
+          "platform": "Web",
+          "screenTypes": [
+            "Dashboard",
+            "Charts",
+            "Filter & Sort"
+          ],
+          "uiElements": [
+            "Navigation Menu",
+            "Side Navigation",
+            "Table"
+          ],
+          "flow": "Reporting",
+          "highlighted": false,
+          "viewport": "desktop",
+          "sourceUrl": "https://cua.ai/docs/cua-driver",
+          "createdAt": "2026-12-29T10:26:47.049Z"
+        },
+        {
+          "id": "scr-4298b808",
+          "title": "Shared computers for teams and their agents.",
+          "imageUrl": "/library/cua/screens/1798540106365-e70a4d-fullpage.png",
+          "platform": "Web",
+          "screenTypes": [
+            "Pricing",
+            "Charts"
+          ],
+          "uiElements": [
+            "Navigation Menu"
+          ],
+          "flow": "Setting Up",
+          "highlighted": false,
+          "viewport": "fullpage",
+          "sourceUrl": "https://cua.ai/pricing",
+          "createdAt": "2026-12-29T10:27:09.306Z"
+        },
+        {
+          "id": "scr-23df3a05",
+          "title": "Sign in",
+          "imageUrl": "/library/cua/screens/1798540106365-955d43-fullpage.png",
+          "platform": "Web",
+          "screenTypes": [
+            "Login",
+            "Dashboard",
+            "Charts"
+          ],
+          "uiElements": [
+            "Navigation Menu",
+            "Side Navigation"
+          ],
+          "flow": "Logging In",
+          "highlighted": false,
+          "viewport": "fullpage",
+          "sourceUrl": "https://auth.cua.ai/realms/cyclops-cs/login-actions/authenticate?client_id=cua-account-app&tab_id=pmhT5u-SAo8&client_data=eyJydSI6Imh0dHBzOi8vYXBwLmN1YS5haS9hcGkvYXV0aC9jYWxsYmFjayIsInJ0IjoiY29kZSIsInN0IjoiTmdXTHZibmZIbjMtN2puV3ZUeWZPVHJfQzlUck1WLTNTakpEMG1qcEVENCJ9",
+          "createdAt": "2026-12-29T10:28:02.158Z"
+        }
+      ],
+      "flowGroups": [],
+      "createdAt": "2026-12-29T10:25:23.942Z",
+      "updatedAt": "2026-12-29T10:28:26.362Z"
+    },
     {
       "id": "ref-revolut",
       "slug": "revolut",
@@ -14186,81 +14289,11 @@
           "viewport": "desktop",
           "sourceUrl": "https://mistral.ai/",
           "createdAt": "2026-12-12T12:34:11.112Z"
-        },
-        {
-          "id": "scr-mistral-ai-2",
-          "title": "Pricing",
-          "imageUrl": "/library/mistral-ai/screens/02-pricing.webp",
-          "platform": "Web",
-          "screenTypes": [
-            "Pricing",
-            "Subscription & Paywall"
-          ],
-          "uiElements": [
-            "Top Navigation Bar",
-            "Navigation Menu",
-            "Button",
-            "Card",
-            "Table",
-            "Carousel",
-            "Photo",
-            "Icon"
-          ],
-          "highlighted": false,
-          "viewport": "desktop",
-          "sourceUrl": "https://mistral.ai/pricing/",
-          "createdAt": "2026-12-12T12:34:11.122Z"
-        },
-        {
-          "id": "scr-mistral-ai-3",
-          "title": "Discover Research",
-          "imageUrl": "/library/mistral-ai/screens/03-explore.webp",
-          "platform": "Web",
-          "screenTypes": [
-            "Feature Info"
-          ],
-          "uiElements": [
-            "Top Navigation Bar",
-            "Navigation Menu",
-            "Button",
-            "Card",
-            "Checkbox",
-            "Photo",
-            "Icon",
-            "Logo"
-          ],
-          "highlighted": false,
-          "viewport": "desktop",
-          "sourceUrl": "https://mistral.ai/research/",
-          "createdAt": "2026-12-12T12:34:11.132Z"
-        },
-        {
-          "id": "scr-mistral-ai-4",
-          "title": "Discover Forge",
-          "imageUrl": "/library/mistral-ai/screens/04-explore.webp",
-          "platform": "Web",
-          "screenTypes": [
-            "Feature Info",
-            "Product Detail"
-          ],
-          "uiElements": [
-            "Top Navigation Bar",
-            "Navigation Menu",
-            "Button",
-            "Card",
-            "Photo",
-            "Icon",
-            "Logo"
-          ],
-          "highlighted": false,
-          "viewport": "desktop",
-          "sourceUrl": "https://mistral.ai/products/forge/",
-          "createdAt": "2026-12-12T12:34:11.142Z"
         }
       ],
       "flowGroups": [],
       "createdAt": "2026-12-12T12:34:11.112Z",
-      "updatedAt": "2026-12-12T12:34:11.112Z"
+      "updatedAt": "2026-12-29T10:25:19.873Z"
     },
     {
       "id": "ref-delphi",
